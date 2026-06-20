@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux Sysadmin Interactive Terminal Learning Tool</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Custom scrollbar for terminal and lists */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .terminal-input {
+            caret-color: #22c55e;
+        }
+        .terminal-input:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="border-b border-slate-800 bg-slate-900 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="bg-emerald-500 text-slate-900 p-2 rounded-lg font-bold code-font">
+                #_
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                    Linux Sysadmin Terminal Flashcards
+                </h1>
+                <p class="text-xs text-slate-400">Applied Learning Sciences for Linux</p>
+            </div>
+        </div>
+        
+        <!-- Toggle & Progress Panel -->
+        <div class="flex flex-wrap items-center gap-4">
+            <!-- Sidebar Collapse Button -->
+            <button id="btn-toggle-sidebar" class="bg-slate-850 hover:bg-slate-800 border border-slate-750 text-slate-300 text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 select-none">
+                <span id="toggle-sidebar-icon">📂</span>
+                <span id="toggle-sidebar-text">Hide Command List</span>
+            </button>
+
+            <!-- Global Progress Tracker -->
+            <div class="flex items-center gap-6 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800">
+                <div class="text-center">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Progress</div>
+                    <div class="text-lg font-bold text-emerald-400 code-font" id="progress-percentage">0%</div>
+                </div>
+                <div class="w-24 bg-slate-800 h-2 rounded-full overflow-hidden">
+                    <div class="bg-emerald-500 h-full w-0 transition-all duration-300" id="progress-bar"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs border-l border-slate-800 pl-4 font-semibold">
+                    <div>
+                        <span class="block text-blue-400 code-font" id="count-mastered">0</span>
+                        <span class="text-[10px] text-slate-400 font-normal">Mastered</span>
+                    </div>
+                    <div>
+                        <span class="block text-emerald-400 code-font" id="count-good">0</span>
+                        <span class="text-[10px] text-slate-400 font-normal">Good</span>
+                    </div>
+                    <div>
+                        <span class="block text-amber-400 code-font" id="count-review">0</span>
+                        <span class="text-[10px] text-slate-400 font-normal">Review</span>
+                    </div>
+                </div>
+                <button id="btn-reset" class="text-xs bg-rose-955/40 hover:bg-rose-900/60 border border-rose-900 text-rose-300 px-3 py-1.5 rounded-lg transition-colors">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden h-[calc(100vh-140px)]">
+        
+        <!-- Left Sidebar: Card Navigator -->
+        <section id="sidebar-panel" class="lg:col-span-3 border-r border-slate-800 bg-slate-900/50 flex flex-col h-full overflow-hidden transition-all duration-300">
+            <div class="p-4 border-b border-slate-800 flex flex-col gap-2">
+                <label for="filter-category" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Domain Module</label>
+                <select id="filter-category" class="bg-slate-950 border border-slate-800 text-sm rounded-lg p-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">All Domains (103 Commands)</option>
+                    <option value="System Info & Hardware">System Info & Hardware</option>
+                    <option value="File & Directory Management">File & Directory Management</option>
+                    <option value="Text Processing & Viewers">Text Processing & Viewers</option>
+                    <option value="User & Group Management">User & Group Management</option>
+                    <option value="Permissions & Ownership">Permissions & Ownership</option>
+                    <option value="Process & Resource Management">Process & Resource Management</option>
+                    <option value="Networking & Diagnostics">Networking & Diagnostics</option>
+                    <option value="Storage & Filesystems">Storage & Filesystems</option>
+                    <option value="Service & Systemd">Service & Systemd</option>
+                    <option value="Package & Service Admin">Package & Service Admin</option>
+                </select>
+                <div class="flex gap-2">
+                    <button id="filter-all" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded transition-colors active">All</button>
+                    <button id="filter-review" class="text-xs bg-amber-955/40 hover:bg-amber-900/40 border border-amber-900/60 text-amber-300 px-2.5 py-1 rounded transition-colors">Needs Review</button>
+                    <button id="filter-unsolved" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded transition-colors">Unsolved</button>
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto" id="card-list">
+                <!-- Javascript populates cards here -->
+            </div>
+        </section>
+
+        <!-- Center: Active Study Panel -->
+        <section id="study-panel" class="lg:col-span-4 border-r border-slate-800 bg-slate-950 flex flex-col h-full overflow-y-auto p-6">
+            <div class="flex-1 flex flex-col justify-between gap-6">
+                
+                <!-- Card Header & Study Modes -->
+                <div>
+                    <!-- Segmented Mode Control (Pedagogical Scaffolding) -->
+                    <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800/80 mb-4 select-none">
+                        <button id="mode-sandbox" class="flex-1 text-xs py-2 rounded-lg font-semibold text-emerald-400 bg-slate-950 border border-slate-800/30 transition-all shadow-inner">
+                            ⌨ Sandbox Shell
+                        </button>
+                        <button id="mode-mcq" class="flex-1 text-xs py-2 rounded-lg font-semibold text-slate-400 hover:text-slate-200 transition-all">
+                            📋 Multiple Choice
+                        </button>
+                        <button id="mode-tf" class="flex-1 text-xs py-2 rounded-lg font-semibold text-slate-400 hover:text-slate-200 transition-all">
+                            ☯ True / False
+                        </button>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-3">
+                        <span id="card-category" class="text-[10px] font-bold tracking-widest text-emerald-400 bg-emerald-950/50 border border-emerald-800/30 px-2.5 py-1 rounded-full uppercase">
+                            STORAGE & FILESYSTEMS
+                        </span>
+                        <span id="card-index-label" class="text-xs text-slate-400 font-semibold code-font">
+                            Card 1 / 103
+                        </span>
+                    </div>
+
+                    <!-- Hidden Command Name as per User Request to promote recall strength -->
+                    <h2 id="card-header-title" class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        ❔ Identify the Command
+                    </h2>
+                    
+                    <!-- active retrieval scenario -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-5 mb-5 shadow-lg shadow-slate-950/50">
+                        <p class="text-xs font-semibold text-emerald-400 uppercase tracking-widest mb-2">Scenario / Objective</p>
+                        <p id="card-scenario" class="text-slate-200 text-base leading-relaxed">
+                            Identify the exact kernel release of the system you are administrating to check for security vulnerabilities.
+                        </p>
+                    </div>
+
+                    <!-- Sandbox Mode Panel (Terminal entry hint layout) -->
+                    <div id="sandbox-study-controls" class="space-y-3">
+                        <div class="bg-slate-900/30 border border-slate-800/50 rounded-xl overflow-hidden">
+                            <button id="btn-hint1-toggle" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-400 hover:bg-slate-800/30 flex justify-between items-center transition-colors">
+                                <span>💡 HINT 1: CONCEPT / TOOL</span>
+                                <span class="text-slate-500" id="hint1-icon">+</span>
+                            </button>
+                            <div id="hint1-content" class="hidden px-4 py-3 border-t border-slate-800/40 text-sm text-slate-300 bg-slate-950/40">
+                                Try using 'uname'.
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/30 border border-slate-800/50 rounded-xl overflow-hidden">
+                            <button id="btn-hint2-toggle" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-400 hover:bg-slate-800/30 flex justify-between items-center transition-colors">
+                                <span>🔧 HINT 2: SYNTAX & FLAGS</span>
+                                <span class="text-slate-500" id="hint2-icon">+</span>
+                            </button>
+                            <div id="hint2-content" class="hidden px-4 py-3 border-t border-slate-800/40 text-sm text-slate-300 bg-slate-950/40">
+                                Use the flag that prints the kernel release specifically.
+                            </div>
+                        </div>
+
+                        <div class="bg-rose-955/10 border border-rose-955/30 rounded-xl overflow-hidden">
+                            <button id="btn-solution-toggle" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-400 hover:bg-rose-955/20 flex justify-between items-center transition-colors">
+                                <span>🔑 REVEAL CORRECT EXECUTIONS</span>
+                                <span class="text-rose-600" id="solution-icon">+</span>
+                            </button>
+                            <div id="solution-content" class="hidden px-4 py-3 border-t border-rose-955/30 text-sm text-rose-300 bg-rose-955/20 code-font">
+                                uname -r
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multiple Choice MCQ Study Panel -->
+                    <div id="mcq-study-controls" class="hidden space-y-3">
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Select the Correct execution:</p>
+                        <div id="mcq-choices-grid" class="grid grid-cols-1 gap-2.5">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- True/False Study Panel -->
+                    <div id="tf-study-controls" class="hidden space-y-4">
+                        <div class="bg-slate-900/40 border border-slate-800 p-4 rounded-xl">
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Statement Analysis</p>
+                            <p id="tf-statement-text" class="text-slate-200 text-sm leading-relaxed code-font">
+                                <!-- Populated dynamically via JS -->
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="btn-tf-true" class="bg-slate-900 hover:bg-emerald-950/40 border border-slate-800 hover:border-emerald-800/60 text-slate-200 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2">
+                                <span class="text-emerald-400">✔</span> True
+                            </button>
+                            <button id="btn-tf-false" class="bg-slate-900 hover:bg-rose-955/40 border border-slate-800 hover:border-rose-900/60 text-slate-200 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2">
+                                <span class="text-rose-400">✖</span> False
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Metacognitive Spaced Repetition Panel -->
+                <div class="border-t border-slate-800/60 pt-5">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 text-center">Self-Assess Mastery (Spaced Repetition)</p>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button data-rating="review" class="rating-btn bg-slate-900 hover:bg-amber-955/40 hover:border-amber-700/50 border border-slate-800 text-slate-300 px-2 py-2.5 rounded-lg text-xs text-center transition-all flex flex-col items-center gap-1">
+                            <span class="w-2.5 h-2.5 bg-amber-500 rounded-full"></span>
+                            <span class="font-medium">Again</span>
+                            <span class="text-[9px] text-slate-500">Needs Review</span>
+                        </button>
+                        <button data-rating="good" class="rating-btn bg-slate-900 hover:bg-emerald-955/40 hover:border-emerald-700/50 border border-slate-800 text-slate-300 px-2 py-2.5 rounded-lg text-xs text-center transition-all flex flex-col items-center gap-1">
+                            <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
+                            <span class="font-medium">Good</span>
+                            <span class="text-[9px] text-slate-500">Learned</span>
+                        </button>
+                        <button data-rating="mastered" class="rating-btn bg-slate-900 hover:bg-blue-955/40 hover:border-blue-700/50 border border-slate-800 text-slate-300 px-2 py-2.5 rounded-lg text-xs text-center transition-all flex flex-col items-center gap-1">
+                            <span class="w-2.5 h-2.5 bg-blue-500 rounded-full"></span>
+                            <span class="font-medium">Master</span>
+                            <span class="text-[9px] text-slate-500">Confident</span>
+                        </button>
+                        <button data-rating="skip" class="rating-btn bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 px-2 py-2.5 rounded-lg text-xs text-center transition-all flex flex-col items-center justify-center">
+                            <span class="font-medium">Skip</span>
+                            <span class="text-[9px] text-slate-500">Pass card</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Navigation Buttons -->
+                    <div class="flex justify-between items-center mt-5 gap-3">
+                        <button id="btn-prev" class="flex-1 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 py-2.5 rounded-lg text-sm transition-colors font-semibold">
+                            &larr; Previous Card
+                        </button>
+                        <button id="btn-next" class="flex-1 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 py-2.5 rounded-lg text-sm transition-colors font-semibold">
+                            Next Card &rarr;
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Right Side: Interactive Sudo Terminal Emulator -->
+        <section id="terminal-panel" class="lg:col-span-5 bg-slate-950 flex flex-col h-full overflow-hidden transition-all duration-300">
+            <!-- Terminal Header -->
+            <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 bg-rose-500 rounded-full"></span>
+                    <span class="w-3 h-3 bg-amber-500 rounded-full"></span>
+                    <span class="w-3 h-3 bg-emerald-500 rounded-full"></span>
+                    <span class="text-xs font-semibold text-slate-400 code-font ml-2">sysadmin-node-1 (mock bash)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-clear-terminal" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-slate-800 transition-colors code-font">
+                        clear
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Terminal Output/Input Area -->
+            <div id="terminal-screen" class="flex-1 p-4 overflow-y-auto code-font text-slate-300 text-sm leading-relaxed space-y-2 select-text">
+                <div id="terminal-welcome-text" class="text-slate-500 mb-2 select-none">
+                    Welcome to the Interactive Sysadmin Sandbox Terminal v1.2.0.<br>
+                    Type commands matching the active flashcard on the left.<br>
+                    * Sandbox features full 'sudo' password prompt mechanism.<br>
+                    * Arrow keys scroll through command history.<br>
+                    * Type 'help' or 'hint' for guidance inside the terminal.
+                </div>
+                
+                <!-- Output log container -->
+                <div id="terminal-history" class="space-y-2"></div>
+                
+                <!-- Active Input Line -->
+                <div id="terminal-prompt-row" class="flex items-center gap-1.5 pt-1 w-full">
+                    <span class="text-emerald-400 font-bold select-none whitespace-nowrap" id="terminal-prompt">admin@sysadmin-node-1:~$</span>
+                    <input type="text" id="terminal-input" class="flex-1 bg-transparent border-none text-emerald-300 focus:outline-none focus:ring-0 p-0 font-mono text-sm terminal-input" autofocus autocomplete="off" spellcheck="false" />
+                </div>
+            </div>
+            
+            <!-- Pedagogical Explanation Section (Slides up on success) -->
+            <div id="explanation-panel" class="hidden border-t border-emerald-800 bg-slate-900 p-5 transition-all duration-300 max-h-[40%] overflow-y-auto">
+                <div class="flex items-start gap-3">
+                    <span id="explanation-badge" class="bg-emerald-500/20 text-emerald-400 p-2 rounded-lg font-bold text-xs code-font">&#10004; Correct</span>
+                    <div class="flex-1">
+                        <h4 class="text-sm font-bold text-white mb-1">Command Mastery Check</h4>
+                        <div id="explanation-text" class="text-xs text-slate-300 leading-relaxed space-y-2">
+                            The command was correct!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom: Searchable Command Cheat Sheet / Glossary -->
+    <footer class="bg-slate-900 border-t border-slate-800 p-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Cheat Sheet & Glossary</h3>
+                <div class="relative w-64">
+                    <input type="text" id="cheatsheet-search" placeholder="Search commands or keywords..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-lg px-3 py-1.5 text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                </div>
+            </div>
+            <div class="text-xs text-slate-400 flex gap-4">
+                <span>⚡ Click any command in the grid to jump straight to its flashcard.</span>
+                <span>• Total count: <strong class="text-slate-200 font-semibold code-font">103</strong></span>
+            </div>
+        </div>
+        
+        <!-- Expandable grid of commands -->
+        <div class="max-w-7xl mx-auto mt-4 max-h-36 overflow-y-auto border border-slate-800 bg-slate-950/40 rounded-lg p-3 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1.5" id="cheatsheet-grid">
+            <!-- Populated via Javascript -->
+        </div>
+    </footer>
+
+    <!-- Command Database Embedded -->
+    <script>
+        // Inline database compiled dynamically
+        const commandsData = [
+  {
+    "id": 1,
+    "title": "uname",
+    "category": "System Info & Hardware",
+    "scenario": "Identify the exact kernel release of the system you are administrating to check for security vulnerabilities.",
+    "hint1": "Use the system name command 'uname'.",
+    "hint2": "Use the flag that prints the kernel release specifically (often -r).",
+    "solution": "uname -r",
+    "accepted": [
+      "uname -r",
+      "uname -a",
+      "uname --kernel-release"
+    ],
+    "explanation": "The 'uname' command prints system information. The '-r' flag specifically outputs the kernel release, which is crucial for identifying if the system requires kernel patches.",
+    "mock_output": "6.5.0-27-generic"
+  },
+  {
+    "id": 2,
+    "title": "hostnamectl",
+    "category": "System Info & Hardware",
+    "scenario": "View the system's hostname, chassis type, and operating system details in a single modern control command.",
+    "hint1": "This is part of the systemd suite, managing hostname details.",
+    "hint2": "The command ends with 'ctl' and is used for hostname status.",
+    "solution": "hostnamectl",
+    "accepted": [
+      "hostnamectl",
+      "hostnamectl status",
+      "sudo hostnamectl"
+    ],
+    "explanation": "The 'hostnamectl' command is used to query and change the system hostname and related settings, showing virtualization status, OS details, and architecture.",
+    "mock_output": "   Static hostname: sysadmin-node-1\n         Icon name: computer-vm\n           Chassis: vm \ud83d\udcbb\n    Machine ID: 9f8a32bc511e40c78a0df5a56d98ee12\n           Boot ID: f129b0a1d48c480ba087a1d120a1c1d4\n  Virtualization: kvm\n  Operating System: Ubuntu 24.04 LTS\n            Kernel: Linux 6.5.0-27-generic\n      Architecture: x86-64"
+  },
+  {
+    "id": 3,
+    "title": "lscpu",
+    "category": "System Info & Hardware",
+    "scenario": "Display detailed information about the CPU architecture, number of cores, and cache sizes of the host server.",
+    "hint1": "Think 'list cpu'.",
+    "hint2": "The command is a single word: lscpu.",
+    "solution": "lscpu",
+    "accepted": [
+      "lscpu"
+    ],
+    "explanation": "The 'lscpu' command gathers CPU architecture information from sysfs and /proc/cpuinfo, displaying threads, cores, sockets, and NUMA nodes.",
+    "mock_output": "Architecture:            x86_64\n  CPU op-mode(s):        32-bit, 64-bit\n  Address sizes:         43 bits physical, 48 bits virtual\n  Byte Order:            Little Endian\nCPU(s):                  4\n  On-line CPU(s) list:   0-3\nVendor ID:               GenuineIntel\n  Model name:            Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz"
+  },
+  {
+    "id": 4,
+    "title": "lsblk",
+    "category": "System Info & Hardware",
+    "scenario": "List all block devices (disks and partitions) in a tree-like layout, showing their sizes and mount points.",
+    "hint1": "Think 'list block devices'.",
+    "hint2": "The command is lsblk.",
+    "solution": "lsblk",
+    "accepted": [
+      "lsblk",
+      "lsblk -a",
+      "sudo lsblk"
+    ],
+    "explanation": "The 'lsblk' command lists information about all available or specified block devices. It reads the sysfs filesystem to gather details in a clean, hierarchical format.",
+    "mock_output": "NAME    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nsda       8:0    0   80G  0 disk \n\u251c\u2500sda1    8:1    0   79G  0 part /\n\u2514\u2500sda2    8:2    0    1G  0 part [SWAP]\nsdb       8:16   0  100G  0 disk /data"
+  },
+  {
+    "id": 5,
+    "title": "df",
+    "category": "System Info & Hardware",
+    "scenario": "Check the disk space usage of all mounted filesystems in a human-readable format (e.g., in Gigabytes and Megabytes).",
+    "hint1": "Think 'disk free'.",
+    "hint2": "Use the '-h' option with the 'df' command.",
+    "solution": "df -h",
+    "accepted": [
+      "df -h",
+      "sudo df -h",
+      "df -lh",
+      "df --human-readable"
+    ],
+    "explanation": "The 'df' command displays the amount of disk space available. The '-h' (human-readable) option renders sizes in KB, MB, and GB instead of blocks.",
+    "mock_output": "Filesystem      Size  Used Avail Use% Mounted on\ntmpfs           1.6G  1.2M  1.6G   1% /run\n/dev/sda1        78G   42G   36G  54% /\ntmpfs           7.9G     0  7.9G   0% /dev/shm\n/dev/sdb        100G   12G   88G  12% /data"
+  },
+  {
+    "id": 6,
+    "title": "du",
+    "category": "System Info & Hardware",
+    "scenario": "Find the total space consumed by the directory `/var/log` in a human-readable summary, without showing every subfolder.",
+    "hint1": "Think 'disk usage'.",
+    "hint2": "Combine '-s' (summary) and '-h' (human-readable) on '/var/log'.",
+    "solution": "du -sh /var/log",
+    "accepted": [
+      "du -sh /var/log",
+      "sudo du -sh /var/log",
+      "du -h -s /var/log",
+      "du -hs /var/log/"
+    ],
+    "explanation": "The 'du' command estimates file space usage. The '-s' flag restricts output to the grand total (summary), and '-h' provides human-readable sizes.",
+    "mock_output": "2.4G\t/var/log"
+  },
+  {
+    "id": 7,
+    "title": "free",
+    "category": "System Info & Hardware",
+    "scenario": "Display the system's total, used, and available RAM and Swap space in Megabytes.",
+    "hint1": "The command is 'free'.",
+    "hint2": "Use the '-m' flag to show sizes in Megabytes.",
+    "solution": "free -m",
+    "accepted": [
+      "free -m",
+      "free -h",
+      "free -g"
+    ],
+    "explanation": "The 'free' command shows the amount of free and used physical and swap memory in the system. The '-m' flag formats the output in Megabytes (MB).",
+    "mock_output": "               total        used        free      shared  buff/cache   available\nMem:           15942        4120        8122         250        3700       11572\nSwap:           2048         112        1936"
+  },
+  {
+    "id": 8,
+    "title": "uptime",
+    "category": "System Info & Hardware",
+    "scenario": "Check how long the system has been running, the current time, the number of users logged in, and the 1, 5, and 15-minute load averages.",
+    "hint1": "Think 'how long has the system been UP'.",
+    "hint2": "A single word command: uptime.",
+    "solution": "uptime",
+    "accepted": [
+      "uptime",
+      "uptime -p"
+    ],
+    "explanation": "The 'uptime' command prints a single line displaying the system uptime, current users, and load averages. High load averages relative to CPU counts indicate performance constraints.",
+    "mock_output": " 10:41:02 up 14 days,  3:12,  2 users,  load average: 0.15, 0.08, 0.02"
+  },
+  {
+    "id": 9,
+    "title": "dmidecode",
+    "category": "System Info & Hardware",
+    "scenario": "Extract detailed hardware configuration details directly from the system BIOS (DMI table), specifically looking at memory modules.",
+    "hint1": "You need administrative permissions (sudo).",
+    "hint2": "Use 'dmidecode' with the type flag '-t memory'.",
+    "solution": "sudo dmidecode -t memory",
+    "accepted": [
+      "sudo dmidecode -t memory",
+      "sudo dmidecode --type memory",
+      "dmidecode -t memory"
+    ],
+    "explanation": "The 'dmidecode' command dumps a system's DMI table content in a human-readable format. Sudo is required because it reads raw memory interfaces (/dev/mem). Type 'memory' shows RAM specs.",
+    "mock_output": "# dmidecode 3.4\nGetting SMBIOS data from sysfs.\nSMBIOS 3.0.0 present.\n\nHandle 0x0012, DMI type 17, 40 bytes\nMemory Device\n\tArray Handle: 0x0011\n\tSize: 8 GB\n\tType: DDR4\n\tSpeed: 2666 MT/s"
+  },
+  {
+    "id": 10,
+    "title": "lspci",
+    "category": "System Info & Hardware",
+    "scenario": "List all Peripheral Component Interconnect (PCI) buses and devices, such as graphics cards and network controllers.",
+    "hint1": "Think 'list pci'.",
+    "hint2": "A single word command: lspci.",
+    "solution": "lspci",
+    "accepted": [
+      "lspci",
+      "sudo lspci",
+      "lspci -v"
+    ],
+    "explanation": "The 'lspci' utility lists all PCI devices in the system. It helps identify physical hardware controllers, network adapters, and dedicated GPU chipsets.",
+    "mock_output": "00:00.0 Host bridge: Intel Corporation 440FX - 82441FX PMC [Natoma]\n00:01.0 ISA bridge: Intel Corporation 82371SB PIIX3 ISA [Triton II]\n00:02.0 VGA compatible controller: VMware SVGA II Adapter\n00:03.0 Ethernet controller: Red Hat, Inc. Virtio network device"
+  },
+  {
+    "id": 11,
+    "title": "ls",
+    "category": "File & Directory Management",
+    "scenario": "List all files in `/var/www`, including hidden ones (starting with a dot), sorted by modification time in a detailed long list.",
+    "hint1": "Think 'list'. Use '-l' for long list and '-a' for all files.",
+    "hint2": "Use '-t' to sort by modification time. Point to '/var/www'.",
+    "solution": "ls -lat /var/www",
+    "accepted": [
+      "ls -lat /var/www",
+      "ls -lta /var/www",
+      "ls -la -t /var/www",
+      "ls -alt /var/www",
+      "ls -t -l -a /var/www"
+    ],
+    "explanation": "The 'ls' command lists directory contents. Combining '-l' (long list), '-a' (all/hidden), and '-t' (sort by modification time) lists files from newest to oldest.",
+    "mock_output": "total 16\ndrwxr-xr-x  3 root root 4096 Jun 14 10:12 .\ndrwxr-xr-x 14 root root 4096 Jun 14 09:30 ..\n-rw-r--r--  1 root root  177 Jun 14 08:15 .htaccess\n-rw-r--r--  1 root root 1150 May 20 14:02 index.html"
+  },
+  {
+    "id": 12,
+    "title": "cd",
+    "category": "File & Directory Management",
+    "scenario": "Change your active terminal working directory back to the current user's home directory.",
+    "hint1": "Think 'change directory'.",
+    "hint2": "Just typing 'cd' without arguments defaults to the home directory, or you can use '~'.",
+    "solution": "cd",
+    "accepted": [
+      "cd",
+      "cd ~"
+    ],
+    "explanation": "The 'cd' command switches the active directory. Used alone or with '~', it safely routes the administrator back to their personal home folder ($HOME).",
+    "mock_output": ""
+  },
+  {
+    "id": 13,
+    "title": "pwd",
+    "category": "File & Directory Management",
+    "scenario": "Print the absolute pathname of your current shell working directory.",
+    "hint1": "Think 'print working directory'.",
+    "hint2": "The acronym is pwd.",
+    "solution": "pwd",
+    "accepted": [
+      "pwd"
+    ],
+    "explanation": "The 'pwd' utility outputs the full path of the current directory, helping administrators confirm their context before performing destructive operations.",
+    "mock_output": "/home/admin/projects"
+  },
+  {
+    "id": 14,
+    "title": "mkdir",
+    "category": "File & Directory Management",
+    "scenario": "Create a multi-level nested folder structure `/var/log/app/v1/metrics` in a single command, automatically generating missing parent folders.",
+    "hint1": "Think 'make directory'.",
+    "hint2": "Use the '-p' (parent) flag with mkdir to auto-create intermediate folders.",
+    "solution": "sudo mkdir -p /var/log/app/v1/metrics",
+    "accepted": [
+      "sudo mkdir -p /var/log/app/v1/metrics",
+      "mkdir -p /var/log/app/v1/metrics"
+    ],
+    "explanation": "The 'mkdir' command makes directories. The '-p' flag is highly useful because it ensures parent directories are created on-the-fly and prevents errors if they already exist.",
+    "mock_output": ""
+  },
+  {
+    "id": 15,
+    "title": "rm",
+    "category": "File & Directory Management",
+    "scenario": "Forcefully and recursively remove a corrupted temporary logs folder `/tmp/bad_logs` along with all its nested files.",
+    "hint1": "Think 'remove'. WARNING: Be careful when forcing recursive removals.",
+    "hint2": "Use 'rm' with flags '-r' (recursive) and '-f' (force) on the folder.",
+    "solution": "rm -rf /tmp/bad_logs",
+    "accepted": [
+      "rm -rf /tmp/bad_logs",
+      "rm -fr /tmp/bad_logs",
+      "rm -r -f /tmp/bad_logs",
+      "sudo rm -rf /tmp/bad_logs"
+    ],
+    "explanation": "The 'rm -rf' command forcefully deletes directories recursively. The '-f' flag suppresses verification prompts and exits gracefully if files do not exist.",
+    "mock_output": ""
+  },
+  {
+    "id": 16,
+    "title": "cp",
+    "category": "File & Directory Management",
+    "scenario": "Copy an entire active directory `/home/admin/config` recursively to a backup destination `/backup/config_backup` preserving directory structures.",
+    "hint1": "Think 'copy'.",
+    "hint2": "Use the recursive flag '-r' (or '-a' for archive) with the 'cp' command.",
+    "solution": "cp -r /home/admin/config /backup/config_backup",
+    "accepted": [
+      "cp -r /home/admin/config /backup/config_backup",
+      "cp -a /home/admin/config /backup/config_backup",
+      "sudo cp -r /home/admin/config /backup/config_backup",
+      "sudo cp -a /home/admin/config /backup/config_backup"
+    ],
+    "explanation": "The 'cp' utility copies files and folders. The '-r' flag ensures recursive copying of directory trees. Alternatively, '-a' (archive) preserves ownerships and symlinks.",
+    "mock_output": ""
+  },
+  {
+    "id": 17,
+    "title": "mv",
+    "category": "File & Directory Management",
+    "scenario": "Move/rename an archived log package `/tmp/system.log` to its permanent archive spot `/var/log/archive/system.old.log`.",
+    "hint1": "Think 'move'.",
+    "hint2": "Provide the source path and target path as arguments to 'mv'.",
+    "solution": "mv /tmp/system.log /var/log/archive/system.old.log",
+    "accepted": [
+      "mv /tmp/system.log /var/log/archive/system.old.log",
+      "sudo mv /tmp/system.log /var/log/archive/system.old.log"
+    ],
+    "explanation": "The 'mv' command moves or renames files and folders. Unlike copying, moving inside the same partition is near-instantaneous as it only updates filesystem node points.",
+    "mock_output": ""
+  },
+  {
+    "id": 18,
+    "title": "ln",
+    "category": "File & Directory Management",
+    "scenario": "Create a symbolic (soft) link named `/usr/bin/node-app` that references the original binary target at `/opt/node-app/bin/start.js`.",
+    "hint1": "Think 'link'. Use soft links instead of hard links.",
+    "hint2": "Use the '-s' option for symbolic links. Syntax: ln -s [target] [link_name].",
+    "solution": "ln -s /opt/node-app/bin/start.js /usr/bin/node-app",
+    "accepted": [
+      "ln -s /opt/node-app/bin/start.js /usr/bin/node-app",
+      "sudo ln -s /opt/node-app/bin/start.js /usr/bin/node-app",
+      "ln -sf /opt/node-app/bin/start.js /usr/bin/node-app",
+      "sudo ln -sf /opt/node-app/bin/start.js /usr/bin/node-app"
+    ],
+    "explanation": "The 'ln -s' command creates a symbolic/soft link. Unlike hard links, symbolic links can span filesystems and refer directly to directories.",
+    "mock_output": ""
+  },
+  {
+    "id": 19,
+    "title": "find",
+    "category": "File & Directory Management",
+    "scenario": "Search the system recursively starting from the root folder `/` for any files matching the name `nginx.conf`.",
+    "hint1": "Use the 'find' command.",
+    "hint2": "Specify the path '/' and use the option '-name nginx.conf'. Sudo may be helpful.",
+    "solution": "find / -name nginx.conf",
+    "accepted": [
+      "find / -name nginx.conf",
+      "sudo find / -name nginx.conf",
+      "find / -name \"nginx.conf\"",
+      "sudo find / -name \"nginx.conf\""
+    ],
+    "explanation": "The 'find' tool searches a directory tree recursively. The '-name' argument directs it to filter exactly by the string, and starting at '/' covers the entire storage root.",
+    "mock_output": "/etc/nginx/nginx.conf\n/opt/backup/nginx.conf"
+  },
+  {
+    "id": 20,
+    "title": "locate",
+    "category": "File & Directory Management",
+    "scenario": "Perform an extremely fast database-backed lookup to find any pathnames containing the file pattern `passwd`.",
+    "hint1": "This uses an indexing database (updated via updatedb).",
+    "hint2": "The command is a single word: locate.",
+    "solution": "locate passwd",
+    "accepted": [
+      "locate passwd"
+    ],
+    "explanation": "The 'locate' command queries a pre-built index database (updated daily or manually via `updatedb`) to provide instantaneous file search results, faster than 'find'.",
+    "mock_output": "/etc/passwd\n/etc/pam.d/passwd\n/usr/bin/passwd\n/usr/share/man/man1/passwd.1.gz"
+  },
+  {
+    "id": 21,
+    "title": "tar",
+    "category": "File & Directory Management",
+    "scenario": "Extract (decompress) a gzipped tarball archive file named `configs.tar.gz` located in your current folder.",
+    "hint1": "Think 'tape archive'. Use flags to extract, verbose-output, and unzip.",
+    "hint2": "Use flags '-x' (extract), '-z' (gzip), '-v' (verbose), and '-f' (file) on 'configs.tar.gz'.",
+    "solution": "tar -xzvf configs.tar.gz",
+    "accepted": [
+      "tar -xzvf configs.tar.gz",
+      "tar xzvf configs.tar.gz",
+      "tar -xzf configs.tar.gz",
+      "tar xzf configs.tar.gz",
+      "tar -xf configs.tar.gz"
+    ],
+    "explanation": "The 'tar' command packages files. To extract a gzipped archive, '-x' (extract), '-z' (decompress through gzip), '-v' (verbose), and '-f' (specify file) are used.",
+    "mock_output": "x etc/nginx/nginx.conf\nx etc/hosts\nx etc/resolv.conf"
+  },
+  {
+    "id": 22,
+    "title": "rsync",
+    "category": "File & Directory Management",
+    "scenario": "Synchronize a local folder `/var/data` securely to a remote backup directory `/backup/data` on a server at `192.168.1.50` using SSH, showing verbose progress.",
+    "hint1": "Think 'remote sync'.",
+    "hint2": "Use 'rsync -avz' with destination 'admin@192.168.1.50:/backup/data'.",
+    "solution": "rsync -avz /var/data/ admin@192.168.1.50:/backup/data",
+    "accepted": [
+      "rsync -avz /var/data/ admin@192.168.1.50:/backup/data",
+      "rsync -avz /var/data admin@192.168.1.50:/backup/data",
+      "rsync -av /var/data/ admin@192.168.1.50:/backup/data",
+      "sudo rsync -avz /var/data/ admin@192.168.1.50:/backup/data"
+    ],
+    "explanation": "The 'rsync' tool synchronizes files incrementally over networks. The '-a' flag ensures archival mode (retaining permissions/symlinks), '-v' is verbose, and '-z' compresses traffic.",
+    "mock_output": "sending incremental file list\ndata/\ndata/db.sql\n\t1,048,576 100%   12.50MB/s    0:00:00 (xfr#1, to-chk=0/2)\n\nsent 50,432 bytes  received 35 bytes  10,093.40 bytes/sec\ntotal size is 1,048,576  speedup is 20.78"
+  },
+  {
+    "id": 23,
+    "title": "dd",
+    "category": "File & Directory Management",
+    "scenario": "Create a bootable USB drive by writing an ISO image `/tmp/ubuntu.iso` block-by-block directly onto the physical flash drive device `/dev/sdc`.",
+    "hint1": "Think 'data duplicator' (sometimes jokingly called 'disk destroyer'). Use sudo.",
+    "hint2": "Use syntax: dd if=[input_file] of=[output_file] bs=4M status=progress.",
+    "solution": "sudo dd if=/tmp/ubuntu.iso of=/dev/sdc bs=4M status=progress",
+    "accepted": [
+      "sudo dd if=/tmp/ubuntu.iso of=/dev/sdc bs=4M status=progress",
+      "sudo dd if=/tmp/ubuntu.iso of=/dev/sdc bs=4M",
+      "dd if=/tmp/ubuntu.iso of=/dev/sdc bs=4M status=progress",
+      "sudo dd if=/tmp/ubuntu.iso of=/dev/sdc"
+    ],
+    "explanation": "The 'dd' utility copies raw byte blocks. Specifying the input file ('if') and physical output device ('of') with block size 'bs=4M' speeds up physical drive burning.",
+    "mock_output": "1843200000 bytes (1.8 GB, 1.7 GiB) copied, 45 s, 40.9 MB/s\n450+0 records in\n450+0 records out\n1887436800 bytes (1.9 GB, 1.8 GiB) copied, 46.12 s, 40.9 MB/s"
+  },
+  {
+    "id": 24,
+    "title": "cat",
+    "category": "Text Processing & Viewers",
+    "scenario": "Concatenate and display the entire plain text content of the configuration file `/etc/hosts` onto your standard shell output.",
+    "hint1": "Think 'concatenate'.",
+    "hint2": "Just run 'cat' followed by the filepath '/etc/hosts'.",
+    "solution": "cat /etc/hosts",
+    "accepted": [
+      "cat /etc/hosts",
+      "sudo cat /etc/hosts"
+    ],
+    "explanation": "The 'cat' command is ideal for inspecting short text files. For larger documents, command-line pagination utilities like 'less' are preferred.",
+    "mock_output": "127.0.0.1\tlocalhost\n127.0.1.1\tsysadmin-node-1\n\n# The following lines are desirable for IPv6 capable hosts\n::1     ip6-localhost ip6-loopback"
+  },
+  {
+    "id": 25,
+    "title": "less",
+    "category": "Text Processing & Viewers",
+    "scenario": "Open and inspect a giant application logs document `/var/log/syslog` safely with full backward/forward keyboard scrolling and text searching capability.",
+    "hint1": "Think 'less is more'.",
+    "hint2": "Open the file with the command: less /var/log/syslog.",
+    "solution": "less /var/log/syslog",
+    "accepted": [
+      "less /var/log/syslog",
+      "sudo less /var/log/syslog"
+    ],
+    "explanation": "The 'less' command opens files for interactive viewing without reading the entire file into active memory, preventing shell lag on large gigabyte system logs.",
+    "mock_output": "[Opening /var/log/syslog - press q to exit, / to search]"
+  },
+  {
+    "id": 26,
+    "title": "head",
+    "category": "Text Processing & Viewers",
+    "scenario": "Display exactly the first 15 lines of a csv data export located at `/tmp/users.csv` to verify its column headers.",
+    "hint1": "Think 'head' (top part of body).",
+    "hint2": "Use the option '-n 15' with 'head' on '/tmp/users.csv'.",
+    "solution": "head -n 15 /tmp/users.csv",
+    "accepted": [
+      "head -n 15 /tmp/users.csv",
+      "head -15 /tmp/users.csv",
+      "head -n15 /tmp/users.csv"
+    ],
+    "explanation": "The 'head' utility prints the leading parts of files. Specifying '-n 15' restricts the print window to exactly the first fifteen rows.",
+    "mock_output": "id,username,email,status\n1,admin,admin@host.local,active\n2,jdoe,jdoe@gmail.com,active\n3,jsmith,jsmith@yahoo.com,suspended\n[... truncated output ...]"
+  },
+  {
+    "id": 27,
+    "title": "tail",
+    "category": "Text Processing & Viewers",
+    "scenario": "Live-stream (follow) real-time line additions to an active server log `/var/log/nginx/access.log` to monitor incoming connections as they happen.",
+    "hint1": "Think 'tail' (end part of body).",
+    "hint2": "Use the '-f' (follow) option on the 'tail' command.",
+    "solution": "tail -f /var/log/nginx/access.log",
+    "accepted": [
+      "tail -f /var/log/nginx/access.log",
+      "sudo tail -f /var/log/nginx/access.log",
+      "tail -F /var/log/nginx/access.log",
+      "sudo tail -F /var/log/nginx/access.log"
+    ],
+    "explanation": "The 'tail' utility views file endings. The '-f' (follow) flag locks the console and streams new file appendages in real-time, which is standard for debugging services.",
+    "mock_output": "192.168.1.10 - - [14/Jun/2026:10:43:00] \"GET / HTTP/1.1\" 200 612\n192.168.1.11 - - [14/Jun/2026:10:43:05] \"POST /api/login HTTP/1.1\" 401 24"
+  },
+  {
+    "id": 28,
+    "title": "grep",
+    "category": "Text Processing & Viewers",
+    "scenario": "Filter through the system log file `/var/log/auth.log` for any records containing the string word 'CRON' to audit automated tasks.",
+    "hint1": "Think 'Global Regular Expression Print'.",
+    "hint2": "Syntax: grep [pattern] [filepath].",
+    "solution": "grep CRON /var/log/auth.log",
+    "accepted": [
+      "grep CRON /var/log/auth.log",
+      "sudo grep CRON /var/log/auth.log",
+      "grep -i cron /var/log/auth.log",
+      "sudo grep -i cron /var/log/auth.log"
+    ],
+    "explanation": "The 'grep' tool parses lines containing match patterns. Auditing auth.log for 'CRON' helps sysadmins verify if automated system events are launching.",
+    "mock_output": "Jun 14 09:00:01 nodesrv cron[612]: (root) CMD (sysstat-collect)\nJun 14 10:00:01 nodesrv cron[1204]: (root) CMD (sysstat-collect)"
+  },
+  {
+    "id": 29,
+    "title": "awk",
+    "category": "Text Processing & Viewers",
+    "scenario": "Extract and print only the first column (usernames) and seventh column (default shells) from the colon-delimited system registry `/etc/passwd`.",
+    "hint1": "Awk works with column delimiters (-F ':').",
+    "hint2": "Print using: '{print $1, $7}'. syntax: awk -F ':' '{print $1, $7}' /etc/passwd.",
+    "solution": "awk -F ':' '{print $1, $7}' /etc/passwd",
+    "accepted": [
+      "awk -F ':' '{print $1, $7}' /etc/passwd",
+      "awk -F: '{print $1, $7}' /etc/passwd",
+      "sudo awk -F ':' '{print $1, $7}' /etc/passwd"
+    ],
+    "explanation": "The 'awk' utility is a structural text scanning language. Defining '-F \":\"' splits records by colon, allowing targeted extraction of columnar fields ($1 and $7).",
+    "mock_output": "root /bin/bash\ndaemon /usr/sbin/nologin\nbin /usr/sbin/nologin\nsysadmin /bin/bash"
+  },
+  {
+    "id": 30,
+    "title": "sed",
+    "category": "Text Processing & Viewers",
+    "scenario": "Perform a non-interactive, stream-edited global replacement in a localized configuration file `app.conf` to swap every occurrence of 'PORT=80' with 'PORT=8080'.",
+    "hint1": "Think 'stream editor'. Use substitution pattern 's/old/new/g'.",
+    "hint2": "Use sed with '-i' for in-place edits: sed -i 's/PORT=80/PORT=8080/g' app.conf.",
+    "solution": "sed -i 's/PORT=80/PORT=8080/g' app.conf",
+    "accepted": [
+      "sed -i 's/PORT=80/PORT=8080/g' app.conf",
+      "sed -i \"s/PORT=80/PORT=8080/g\" app.conf"
+    ],
+    "explanation": "The 'sed' utility performs automated regex edits. The '-i' (in-place) flag applies changes directly back to the target file, which is crucial for infrastructure script automation.",
+    "mock_output": ""
+  },
+  {
+    "id": 31,
+    "title": "cut",
+    "category": "Text Processing & Viewers",
+    "scenario": "Extract only characters from position 1 to 10 out of every line in a text log named `/tmp/raw_data.log`.",
+    "hint1": "Think 'cutting' columns or chars.",
+    "hint2": "Use the character range flag '-c 1-10' with 'cut'.",
+    "solution": "cut -c 1-10 /tmp/raw_data.log",
+    "accepted": [
+      "cut -c 1-10 /tmp/raw_data.log"
+    ],
+    "explanation": "The 'cut' command cuts out sections from lines of files. The '-c 1-10' argument specifically carves out the exact range of characters relative to fixed offsets.",
+    "mock_output": "2026-06-14\n2026-06-14\n2026-06-14"
+  },
+  {
+    "id": 32,
+    "title": "sort",
+    "category": "Text Processing & Viewers",
+    "scenario": "Read `/tmp/ips.txt` containing raw IP addresses and sort them alphabetically/numerically.",
+    "hint1": "The utility is 'sort'.",
+    "hint2": "Syntax: sort /tmp/ips.txt.",
+    "solution": "sort /tmp/ips.txt",
+    "accepted": [
+      "sort /tmp/ips.txt",
+      "sort -n /tmp/ips.txt"
+    ],
+    "explanation": "The 'sort' command re-orders lines of text files. Specifying '-n' sorts fields numerically instead of lexically, making IP ranges easier to evaluate.",
+    "mock_output": "10.0.0.1\n10.0.0.2\n192.168.1.15"
+  },
+  {
+    "id": 33,
+    "title": "uniq",
+    "category": "Text Processing & Viewers",
+    "scenario": "Filter out duplicate sequential lines from a sorted text list at `/tmp/raw_list.txt` to display only unique values.",
+    "hint1": "Think 'unique'. It requires sorted inputs to perform deduplication.",
+    "hint2": "Syntax: uniq /tmp/raw_list.txt.",
+    "solution": "uniq /tmp/raw_list.txt",
+    "accepted": [
+      "uniq /tmp/raw_list.txt",
+      "uniq -c /tmp/raw_list.txt"
+    ],
+    "explanation": "The 'uniq' filter deduplicates sequential lines. Often combined in pipelines like `sort | uniq` to identify distinct components inside server log fields.",
+    "mock_output": "active-user\nblocked-user\nguest-user"
+  },
+  {
+    "id": 34,
+    "title": "wc",
+    "category": "Text Processing & Viewers",
+    "scenario": "Count and report the total number of lines inside an active application codebase log `/var/log/app.log`.",
+    "hint1": "Think 'word count'.",
+    "hint2": "Use the line flag '-l' with 'wc'.",
+    "solution": "wc -l /var/log/app.log",
+    "accepted": [
+      "wc -l /var/log/app.log",
+      "sudo wc -l /var/log/app.log"
+    ],
+    "explanation": "The 'wc' utility counts lines, words, and characters. Applying the '-l' parameter counts only newline line-breaks inside system records.",
+    "mock_output": "14083 /var/log/app.log"
+  },
+  {
+    "id": 35,
+    "title": "diff",
+    "category": "Text Processing & Viewers",
+    "scenario": "Compare two system configuration files `/etc/nginx/nginx.conf` and `/backup/nginx.conf.bak` side-by-side to find configuration changes.",
+    "hint1": "Think 'difference'.",
+    "hint2": "Syntax: diff [file1] [file2].",
+    "solution": "diff /etc/nginx/nginx.conf /backup/nginx.conf.bak",
+    "accepted": [
+      "diff /etc/nginx/nginx.conf /backup/nginx.conf.bak",
+      "diff -u /etc/nginx/nginx.conf /backup/nginx.conf.bak"
+    ],
+    "explanation": "The 'diff' tool checks text alterations. Using `-u` outputs changes in standard unified diff format, displaying addition/subtraction lines cleanly.",
+    "mock_output": "--- /etc/nginx/nginx.conf\n+++ /backup/nginx.conf.bak\n@@ -12,3 +12,3 @@\n-    worker_connections 1024;\n+    worker_connections 2048;"
+  },
+  {
+    "id": 36,
+    "title": "nano / vim",
+    "category": "Text Processing & Viewers",
+    "scenario": "Open the system environment settings file `/etc/environment` for terminal-based editing.",
+    "hint1": "You can use common CLI text editors like 'nano' or 'vim'.",
+    "hint2": "You will need administrative rights (sudo) to write changes.",
+    "solution": "sudo nano /etc/environment",
+    "accepted": [
+      "sudo nano /etc/environment",
+      "sudo vim /etc/environment",
+      "nano /etc/environment",
+      "vim /etc/environment"
+    ],
+    "explanation": "Editing configuration directories (/etc) requires system execution privilege level. Text interfaces like 'nano' (simple) or 'vim' (advanced modal editing) are standard.",
+    "mock_output": "[Interactive CLI Editor Interface Opened]"
+  },
+  {
+    "id": 37,
+    "title": "useradd",
+    "category": "User & Group Management",
+    "scenario": "Create a new local system user account named `devuser` with a secure default home folder automatically generated.",
+    "hint1": "Think 'user add'. Use sudo.",
+    "hint2": "Use the '-m' flag to enforce home directory generation: sudo useradd -m devuser.",
+    "solution": "sudo useradd -m devuser",
+    "accepted": [
+      "sudo useradd -m devuser",
+      "useradd -m devuser"
+    ],
+    "explanation": "The 'useradd' utility creates new account entities. The '-m' flag guarantees creation of their physical directory space inside '/home/devuser'.",
+    "mock_output": ""
+  },
+  {
+    "id": 38,
+    "title": "usermod",
+    "category": "User & Group Management",
+    "scenario": "Add the existing user account `devuser` to the secondary administrative group `sudo` so they can run root privileges.",
+    "hint1": "Think 'user modify'. Use sudo.",
+    "hint2": "Use '-a' (append) and '-G' (group) with 'usermod': sudo usermod -aG sudo devuser.",
+    "solution": "sudo usermod -aG sudo devuser",
+    "accepted": [
+      "sudo usermod -aG sudo devuser",
+      "sudo usermod -a -G sudo devuser",
+      "usermod -aG sudo devuser"
+    ],
+    "explanation": "The 'usermod' utility modifies user registrations. Combining '-a' (append) and '-G' (group specification) places accounts in supplemental permissions groups without removing them from original classifications.",
+    "mock_output": ""
+  },
+  {
+    "id": 39,
+    "title": "userdel",
+    "category": "User & Group Management",
+    "scenario": "Safely delete the decommissioned account `olduser` and permanently purge their home directory files.",
+    "hint1": "Think 'user delete'. Use sudo.",
+    "hint2": "Use the '-r' (remove files) option to wipe their directory along with the login configuration.",
+    "solution": "sudo userdel -r olduser",
+    "accepted": [
+      "sudo userdel -r olduser",
+      "userdel -r olduser"
+    ],
+    "explanation": "The 'userdel' command purges user profiles. Adding the '-r' flag guarantees that local workspace folders and system mail storage corresponding to the entity are also wiped.",
+    "mock_output": ""
+  },
+  {
+    "id": 40,
+    "title": "groupadd",
+    "category": "User & Group Management",
+    "scenario": "Establish a new localized collaboration security group named `developers`.",
+    "hint1": "Think 'group add'.",
+    "hint2": "Syntax: sudo groupadd developers.",
+    "solution": "sudo groupadd developers",
+    "accepted": [
+      "sudo groupadd developers",
+      "groupadd developers"
+    ],
+    "explanation": "The 'groupadd' command configures physical entry indices inside `/etc/group` allowing folder permissions management across grouped lists of developers.",
+    "mock_output": ""
+  },
+  {
+    "id": 41,
+    "title": "groupmod",
+    "category": "User & Group Management",
+    "scenario": "Rename the system security group `developers` to `devs`.",
+    "hint1": "Think 'group modify'.",
+    "hint2": "Use the rename flag '-n' with groupmod: sudo groupmod -n devs developers.",
+    "solution": "sudo groupmod -n devs developers",
+    "accepted": [
+      "sudo groupmod -n devs developers",
+      "groupmod -n devs developers"
+    ],
+    "explanation": "The 'groupmod' command modifies group settings. The '-n' option specifies the new name followed by the target old group name.",
+    "mock_output": ""
+  },
+  {
+    "id": 42,
+    "title": "passwd",
+    "category": "User & Group Management",
+    "scenario": "Update or set the login credentials password of user account `devuser`.",
+    "hint1": "The command is 'passwd'.",
+    "hint2": "Specify the user: sudo passwd devuser.",
+    "solution": "sudo passwd devuser",
+    "accepted": [
+      "sudo passwd devuser",
+      "passwd devuser"
+    ],
+    "explanation": "The 'passwd' command sets or updates system passwords in `/etc/shadow`. Sudo permissions are required to change passwords for other accounts.",
+    "mock_output": "New password:\nRetype new password:\npasswd: password updated successfully"
+  },
+  {
+    "id": 43,
+    "title": "chage",
+    "category": "User & Group Management",
+    "scenario": "Enforce credentials hardening by forcing user `devuser` to change their login password on their very next logon.",
+    "hint1": "Think 'change age' (password aging control).",
+    "hint2": "Setting password age to 0 triggers expiration. Syntax: sudo chage -d 0 devuser.",
+    "solution": "sudo chage -d 0 devuser",
+    "accepted": [
+      "sudo chage -d 0 devuser",
+      "chage -d 0 devuser"
+    ],
+    "explanation": "The 'chage' utility controls password aging. Setting the 'last day changed' (-d) to 0 flags the password as immediately expired, prompting a change on next SSH connection.",
+    "mock_output": ""
+  },
+  {
+    "id": 44,
+    "title": "id",
+    "category": "User & Group Management",
+    "scenario": "Query the user ID (UID), group ID (GID), and supplemental group memberships belonging to user `devuser`.",
+    "hint1": "Think 'identity'.",
+    "hint2": "Syntax: id devuser.",
+    "solution": "id devuser",
+    "accepted": [
+      "id devuser",
+      "id"
+    ],
+    "explanation": "The 'id' command queries exact numeric indicators for users and group relationships, helping troubleshoot filesystem access problems.",
+    "mock_output": "uid=1001(devuser) gid=1001(devuser) groups=1001(devuser),27(sudo)"
+  },
+  {
+    "id": 45,
+    "title": "who",
+    "category": "User & Group Management",
+    "scenario": "Display a clean listing of all physical and virtual session users currently connected to this terminal engine.",
+    "hint1": "Think 'who is on'.",
+    "hint2": "A single word command: who.",
+    "solution": "who",
+    "accepted": [
+      "who"
+    ],
+    "explanation": "The 'who' utility prints logged-in users, active tty lines, and connection times directly from system records (/var/run/utmp).",
+    "mock_output": "admin    tty1         2026-06-14 08:30\nroot     pts/0        2026-06-14 10:15 (192.168.1.10)"
+  },
+  {
+    "id": 46,
+    "title": "w",
+    "category": "User & Group Management",
+    "scenario": "Show a detailed, real-time breakdown of logged-in sessions combined with what active processes they are executing.",
+    "hint1": "This is a single-letter command.",
+    "hint2": "The command is 'w'.",
+    "solution": "w",
+    "accepted": [
+      "w"
+    ],
+    "explanation": "The 'w' command is a supercharged version of 'who' and 'uptime', outputting active system users, session details, and the current command they are running (WHAT field).",
+    "mock_output": " 10:46:12 up 14 days,  3:17,  2 users,  load average: 0.10, 0.05, 0.01\nUSER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT\nadmin    pts/0    192.168.1.10     08:30    1.00s  0.15s  0.02s w"
+  },
+  {
+    "id": 47,
+    "title": "last",
+    "category": "User & Group Management",
+    "scenario": "Audit system logs to review a reverse-chronological list of all user logons and system reboots over the past weeks.",
+    "hint1": "Think 'last logons'.",
+    "hint2": "A single word command: last.",
+    "solution": "last",
+    "accepted": [
+      "last",
+      "last -n 10"
+    ],
+    "explanation": "The 'last' tool reads `/var/log/wtmp` to show previous user login sessions, connection media, and durations. It is critical for security forensic audits.",
+    "mock_output": "admin    pts/0        192.168.1.10     Sun Jun 14 08:30   still logged in\nreboot   system boot  6.5.0-27-generic Sun May 31 07:18   remaining up"
+  },
+  {
+    "id": 48,
+    "title": "chmod",
+    "category": "Permissions & Ownership",
+    "scenario": "Change security permissions of script `/home/admin/deploy.sh` so that only the owner can read/write/execute, but others have no access.",
+    "hint1": "Think 'change mode'.",
+    "hint2": "Use octal value 700 with chmod: chmod 700 /home/admin/deploy.sh.",
+    "solution": "chmod 700 /home/admin/deploy.sh",
+    "accepted": [
+      "chmod 700 /home/admin/deploy.sh",
+      "chmod u=rwx,go= /home/admin/deploy.sh",
+      "sudo chmod 700 /home/admin/deploy.sh"
+    ],
+    "explanation": "The 'chmod' utility changes file permissions. Octal '700' maps to user (read=4, write=2, execute=1), while groups and others receive '0' (no permissions).",
+    "mock_output": ""
+  },
+  {
+    "id": 49,
+    "title": "chown",
+    "category": "Permissions & Ownership",
+    "scenario": "Modify the file metadata of `/var/www/index.html` to set user `www-data` as owner and group `www-data` as group-owner.",
+    "hint1": "Think 'change owner'.",
+    "hint2": "Combine them with owner:group format. Syntax: sudo chown www-data:www-data /var/www/index.html.",
+    "solution": "sudo chown www-data:www-data /var/www/index.html",
+    "accepted": [
+      "sudo chown www-data:www-data /var/www/index.html",
+      "sudo chown www-data.www-data /var/www/index.html",
+      "chown www-data:www-data /var/www/index.html"
+    ],
+    "explanation": "The 'chown' utility updates owner and group designations. Separating names with a colon (user:group) assigns both properties simultaneously.",
+    "mock_output": ""
+  },
+  {
+    "id": 50,
+    "title": "chgrp",
+    "category": "Permissions & Ownership",
+    "scenario": "Update only the group-ownership metadata of `/var/shared_folders` to the group `developers`.",
+    "hint1": "Think 'change group'.",
+    "hint2": "Syntax: sudo chgrp developers /var/shared_folders.",
+    "solution": "sudo chgrp developers /var/shared_folders",
+    "accepted": [
+      "sudo chgrp developers /var/shared_folders",
+      "chgrp developers /var/shared_folders"
+    ],
+    "explanation": "The 'chgrp' utility updates group ownership without altering owner specifications, which is useful when assigning group folders.",
+    "mock_output": ""
+  },
+  {
+    "id": 51,
+    "title": "umask",
+    "category": "Permissions & Ownership",
+    "scenario": "Display the user session file creation mask (permissions filter) in standard octal representation.",
+    "hint1": "Think 'user mask'.",
+    "hint2": "A single word command: umask.",
+    "solution": "umask",
+    "accepted": [
+      "umask",
+      "umask -S"
+    ],
+    "explanation": "The 'umask' utility filters permissions for newly created files. A default mask of '0022' blocks group-write and world-write permissions, yielding standard permissions.",
+    "mock_output": "0022"
+  },
+  {
+    "id": 52,
+    "title": "setfacl",
+    "category": "Permissions & Ownership",
+    "scenario": "Assign a granular Access Control List (ACL) permission setting user `jdoe` exact read and write permissions on directory `/opt/app`.",
+    "hint1": "Think 'set file ACL'. Use flag '-m' to modify.",
+    "hint2": "Specify user as 'u:jdoe:rw'. Syntax: sudo setfacl -m u:jdoe:rw /opt/app.",
+    "solution": "sudo setfacl -m u:jdoe:rw /opt/app",
+    "accepted": [
+      "sudo setfacl -m u:jdoe:rw /opt/app",
+      "setfacl -m u:jdoe:rw /opt/app"
+    ],
+    "explanation": "ACL extensions ('setfacl') bypass basic owner/group/other file access restrictions, allowing custom directory permissions for specific users.",
+    "mock_output": ""
+  },
+  {
+    "id": 53,
+    "title": "getfacl",
+    "category": "Permissions & Ownership",
+    "scenario": "Retrieve and inspect all granular Access Control List permissions assigned to folder `/opt/app`.",
+    "hint1": "Think 'get file ACL'.",
+    "hint2": "Syntax: getfacl /opt/app.",
+    "solution": "getfacl /opt/app",
+    "accepted": [
+      "getfacl /opt/app",
+      "sudo getfacl /opt/app"
+    ],
+    "explanation": "The 'getfacl' command displays ownership and ACL definitions for a file, helping diagnose permissions issues.",
+    "mock_output": "# file: opt/app\n# owner: root\n# group: root\nuser::rwx\nuser:jdoe:rw-\ngroup::r-x\nmask::rwx\nother::r-x"
+  },
+  {
+    "id": 54,
+    "title": "sudo",
+    "category": "Permissions & Ownership",
+    "scenario": "Run the system package database upgrade query `apt update` with elevated root privileges.",
+    "hint1": "Think 'superuser do'.",
+    "hint2": "Prefix your command with 'sudo'.",
+    "solution": "sudo apt update",
+    "accepted": [
+      "sudo apt update",
+      "sudo apt-get update"
+    ],
+    "explanation": "The 'sudo' wrapper matches security rules in `/etc/sudoers` to run commands with administrative privileges, logging events for compliance auditing.",
+    "mock_output": "Hit:1 http://archive.ubuntu.com/ubuntu focal InRelease\nReading package lists... Done"
+  },
+  {
+    "id": 55,
+    "title": "su",
+    "category": "Permissions & Ownership",
+    "scenario": "Switch your current shell environment session entirely to the identity of the superuser `root` (with profile variables loaded).",
+    "hint1": "Think 'substitute user'. Use login flag '-'.",
+    "hint2": "Syntax: sudo su -.",
+    "solution": "sudo su -",
+    "accepted": [
+      "sudo su -",
+      "su -",
+      "sudo -i"
+    ],
+    "explanation": "The 'su -' command starts an interactive login shell as the root user, loading root profile configurations, environment variables, and directories.",
+    "mock_output": "root@sysadmin-node-1:~#"
+  },
+  {
+    "id": 56,
+    "title": "ps",
+    "category": "Process & Resource Management",
+    "scenario": "Show a comprehensive list of all active processes running on the system with detailed columns.",
+    "hint1": "Think 'process status'. Use standard auxiliary flags.",
+    "hint2": "The standard UNIX flags are 'aux' or '-ef'. Syntax: ps aux.",
+    "solution": "ps aux",
+    "accepted": [
+      "ps aux",
+      "ps -ef",
+      "sudo ps aux",
+      "sudo ps -ef"
+    ],
+    "explanation": "The 'ps' utility displays active process snapshots. The standard 'aux' flags print execution states, owners, memory allocations, and execution commands.",
+    "mock_output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot           1  0.0  0.0 168244 11204 ?        Ss   Jun13   0:02 /sbin/init\nroot         612  0.1  0.5 824320 45120 ?        Ssl  Jun13   1:12 /usr/bin/dockerd"
+  },
+  {
+    "id": 57,
+    "title": "top",
+    "category": "Process & Resource Management",
+    "scenario": "Launch the default interactive task manager to inspect process CPU usage and memory footprints in real time.",
+    "hint1": "This is a standard built-in command-line monitoring tool.",
+    "hint2": "A single-word command: top.",
+    "solution": "top",
+    "accepted": [
+      "top",
+      "sudo top"
+    ],
+    "explanation": "The 'top' utility provides an interactive, real-time interface of active tasks, system load averages, memory allocations, and CPU utilization statistics.",
+    "mock_output": "[Interactive Top Terminal Layout Displayed]"
+  },
+  {
+    "id": 58,
+    "title": "htop",
+    "category": "Process & Resource Management",
+    "scenario": "Launch an advanced, colorized, user-friendly interactive terminal process viewer featuring visual progress bars for cores and sorting.",
+    "hint1": "Think of 'top' but with an 'h'.",
+    "hint2": "A single word command: htop.",
+    "solution": "htop",
+    "accepted": [
+      "htop",
+      "sudo htop"
+    ],
+    "explanation": "The 'htop' process monitor features interactive navigation, thread rendering, and visual bars for memory and multi-core utilization.",
+    "mock_output": "[Interactive Htop Terminal Layout Displayed]"
+  },
+  {
+    "id": 59,
+    "title": "kill",
+    "category": "Process & Resource Management",
+    "scenario": "Forcefully terminate a frozen process with PID `2304` using the uncatchable KILL signal.",
+    "hint1": "Think 'kill'. Use signal 9.",
+    "hint2": "Use syntax: kill -9 2304.",
+    "solution": "kill -9 2304",
+    "accepted": [
+      "kill -9 2304",
+      "sudo kill -9 2304",
+      "kill -SIGKILL 2304",
+      "sudo kill -SIGKILL 2304"
+    ],
+    "explanation": "The 'kill' command sends signals to processes. Signal '-9' (SIGKILL) forcefully terminates execution, bypassing cleanup procedures.",
+    "mock_output": ""
+  },
+  {
+    "id": 60,
+    "title": "killall",
+    "category": "Process & Resource Management",
+    "scenario": "Terminate all instances of the application process named `firefox` by matching its command string name.",
+    "hint1": "Think 'kill all'.",
+    "hint2": "Syntax: killall firefox.",
+    "solution": "killall firefox",
+    "accepted": [
+      "killall firefox",
+      "sudo killall firefox"
+    ],
+    "explanation": "The 'killall' utility kills processes by their executable name, terminating all active running instances of a program in a single step.",
+    "mock_output": ""
+  },
+  {
+    "id": 61,
+    "title": "pkill",
+    "category": "Process & Resource Management",
+    "scenario": "Send a graceful termination signal to all processes owned by the user `devuser`.",
+    "hint1": "Think 'process kill'. Filter by user.",
+    "hint2": "Use the '-u' (user) option with pkill: sudo pkill -u devuser.",
+    "solution": "sudo pkill -u devuser",
+    "accepted": [
+      "sudo pkill -u devuser",
+      "pkill -u devuser"
+    ],
+    "explanation": "The 'pkill' command sends process signals using criteria matching. The '-u' flag limits signal targets to processes owned by a specific UID.",
+    "mock_output": ""
+  },
+  {
+    "id": 62,
+    "title": "nice",
+    "category": "Process & Resource Management",
+    "scenario": "Launch a processor-intensive backup job `/opt/backup.sh` with a low priority setting (niceness value of 15) to prevent system slowdowns.",
+    "hint1": "Think 'be nice to others' (higher nice value = lower priority).",
+    "hint2": "Syntax: nice -n 15 /opt/backup.sh.",
+    "solution": "nice -n 15 /opt/backup.sh",
+    "accepted": [
+      "nice -n 15 /opt/backup.sh",
+      "sudo nice -n 15 /opt/backup.sh",
+      "nice -15 /opt/backup.sh"
+    ],
+    "explanation": "The 'nice' utility adjusts process priority. Niceness values range from -20 (highest priority, root-only) to 19 (lowest priority), reducing CPU scheduling under load.",
+    "mock_output": ""
+  },
+  {
+    "id": 63,
+    "title": "renice",
+    "category": "Process & Resource Management",
+    "scenario": "Alter the active priority of a running critical process with PID `4512` to high priority (niceness value of -5).",
+    "hint1": "Think 're-nice' (change priority of existing job). Use sudo.",
+    "hint2": "Use syntax: sudo renice -n -5 -p 4512.",
+    "solution": "sudo renice -n -5 -p 4512",
+    "accepted": [
+      "sudo renice -n -5 -p 4512",
+      "renice -5 -p 4512",
+      "sudo renice -5 4512"
+    ],
+    "explanation": "The 'renice' utility modifies active execution priorities of running tasks. Negative modifications require root privileges.",
+    "mock_output": "4512 (process ID) old priority 0, new priority -5"
+  },
+  {
+    "id": 64,
+    "title": "lsof",
+    "category": "Process & Resource Management",
+    "scenario": "Investigate and list all open files, sockets, or directories held active by the user process `nginx`.",
+    "hint1": "Think 'list open files'.",
+    "hint2": "Use the command filter flag '-c' (command): sudo lsof -c nginx.",
+    "solution": "sudo lsof -c nginx",
+    "accepted": [
+      "sudo lsof -c nginx",
+      "lsof -c nginx",
+      "sudo lsof | grep nginx"
+    ],
+    "explanation": "The 'lsof' utility lists files opened by active tasks, which is critical for resolving 'device busy' or resource locking errors.",
+    "mock_output": "COMMAND  PID     USER   FD   TYPE DEVICE SIZE/OFF    NODE NAME\nnginx   1024 www-data  txt    REG    8,1   982432  140232 /usr/sbin/nginx\nnginx   1024 www-data    3u  IPv4  23014      0t0     TCP *:http (LISTEN)"
+  },
+  {
+    "id": 65,
+    "title": "fuser",
+    "category": "Process & Resource Management",
+    "scenario": "Identify the process IDs currently accessing or locking the active directory mount point `/mnt/shared`.",
+    "hint1": "Think 'file user'.",
+    "hint2": "Syntax: sudo fuser -v /mnt/shared.",
+    "solution": "sudo fuser -v /mnt/shared",
+    "accepted": [
+      "sudo fuser -v /mnt/shared",
+      "fuser -v /mnt/shared",
+      "fuser /mnt/shared"
+    ],
+    "explanation": "The 'fuser' utility identifies process IDs using files or directories, helping resolve resource locking issues.",
+    "mock_output": "                     USER        PID ACCESS COMMAND\n/mnt/shared:         root       4120 ..c.. bash"
+  },
+  {
+    "id": 66,
+    "title": "pgrep",
+    "category": "Process & Resource Management",
+    "scenario": "Find and list only the Process ID numbers (PIDs) of the currently active processes named `mysql`.",
+    "hint1": "Think 'process grep' (grep for process IDs).",
+    "hint2": "Syntax: pgrep mysql.",
+    "solution": "pgrep mysql",
+    "accepted": [
+      "pgrep mysql",
+      "sudo pgrep mysql",
+      "pgrep -l mysql"
+    ],
+    "explanation": "The 'pgrep' command looks up running processes by name, returning their PIDs directly instead of formatting detailed output like 'ps aux'.",
+    "mock_output": "1402\n1403"
+  },
+  {
+    "id": 67,
+    "title": "ip",
+    "category": "Networking & Diagnostics",
+    "scenario": "Display the detailed IP addresses, interface states, and subnet configurations for all active network adapters on the host.",
+    "hint1": "The modern replacement for 'ifconfig'.",
+    "hint2": "Use command argument 'addr' or 'a' on 'ip'.",
+    "solution": "ip a",
+    "accepted": [
+      "ip a",
+      "ip addr",
+      "ip address",
+      "ip addr show",
+      "sudo ip a"
+    ],
+    "explanation": "The 'ip' utility is the modern Linux standard for routing, devices, and tunnels, replacing deprecated commands like 'ifconfig'.",
+    "mock_output": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN \n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    inet 192.168.1.10/24 brd 192.168.1.255 scope global eth0"
+  },
+  {
+    "id": 68,
+    "title": "ifconfig",
+    "category": "Networking & Diagnostics",
+    "scenario": "Query network interface configurations using the legacy network toolkit.",
+    "hint1": "Think 'interface configuration'.",
+    "hint2": "A single word command: ifconfig.",
+    "solution": "ifconfig",
+    "accepted": [
+      "ifconfig",
+      "sudo ifconfig"
+    ],
+    "explanation": "The legacy 'ifconfig' utility displays network adapters. It has been deprecated in favor of 'ip', but is still found on many legacy systems.",
+    "mock_output": "eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500\n        inet 192.168.1.10  netmask 255.255.255.0  broadcast 192.168.1.255"
+  },
+  {
+    "id": 69,
+    "title": "ping",
+    "category": "Networking & Diagnostics",
+    "scenario": "Verify system-level network connectivity to Google's public DNS server (`8.8.8.8`) by sending exactly 4 ICMP echo requests.",
+    "hint1": "Use 'ping'.",
+    "hint2": "Restrict execution with the count flag '-c 4'. Syntax: ping -c 4 8.8.8.8.",
+    "solution": "ping -c 4 8.8.8.8",
+    "accepted": [
+      "ping -c 4 8.8.8.8",
+      "ping -c4 8.8.8.8"
+    ],
+    "explanation": "The 'ping' tool verifies end-to-end network connectivity. Specifying '-c 4' restricts execution to exactly four ICMP probe responses.",
+    "mock_output": "PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=116 time=12.1 ms\n--- 8.8.8.8 ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 3004ms"
+  },
+  {
+    "id": 70,
+    "title": "traceroute",
+    "category": "Networking & Diagnostics",
+    "scenario": "Trace and display the hops and network path latency a packet takes from the server to reach destination `github.com`.",
+    "hint1": "Think 'trace route'.",
+    "hint2": "Syntax: traceroute github.com.",
+    "solution": "traceroute github.com",
+    "accepted": [
+      "traceroute github.com",
+      "sudo traceroute github.com",
+      "tracepath github.com"
+    ],
+    "explanation": "The 'traceroute' utility maps network hops, displaying intermediate router IP addresses and response times to help identify network latency issues.",
+    "mock_output": "traceroute to github.com (140.82.112.4), 30 hops max\n 1  gateway (192.168.1.1)  1.12 ms  1.02 ms\n 2  96.120.12.15 (96.120.12.15)  10.4 ms  11.2 ms\n 3  140.82.112.4 (140.82.112.4)  22.1 ms  22.5 ms"
+  },
+  {
+    "id": 71,
+    "title": "ss",
+    "category": "Networking & Diagnostics",
+    "scenario": "Examine open network connection states by listing all active listening TCP ports with their numeric port numbers.",
+    "hint1": "Think 'socket statistics', the modern replacement for 'netstat'.",
+    "hint2": "Use flags '-l' (listening), '-t' (tcp), and '-n' (numeric names). Syntax: ss -ltn.",
+    "solution": "ss -ltn",
+    "accepted": [
+      "ss -ltn",
+      "ss -tln",
+      "ss -l -t -n",
+      "sudo ss -ltn",
+      "sudo ss -tln"
+    ],
+    "explanation": "The 'ss' command dumps socket statistics, replacing deprecated tools like 'netstat' to query network interface states.",
+    "mock_output": "State      Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN     0      128    0.0.0.0:80          0.0.0.0:*\nLISTEN     0      50     127.0.0.1:3306      0.0.0.0:*"
+  },
+  {
+    "id": 72,
+    "title": "netstat",
+    "category": "Networking & Diagnostics",
+    "scenario": "Audit listening network connections using the legacy network diagnostic toolkit, showing numerical tcp connections.",
+    "hint1": "Think 'network statistics'.",
+    "hint2": "Use legacy flags '-t' (tcp), '-l' (listening), '-n' (numeric). Syntax: netstat -tln.",
+    "solution": "netstat -tln",
+    "accepted": [
+      "netstat -tln",
+      "netstat -ltn",
+      "sudo netstat -tln",
+      "sudo netstat -ltn"
+    ],
+    "explanation": "The legacy 'netstat' tool monitors port activities. It is deprecated on newer Linux distributions in favor of the faster 'ss' command.",
+    "mock_output": "Active Internet connections (only servers)\nProto Recv-Q Send-Q Local Address           Foreign Address         State\ntcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN"
+  },
+  {
+    "id": 73,
+    "title": "dig",
+    "category": "Networking & Diagnostics",
+    "scenario": "Perform a Domain Name System (DNS) query to lookup and display the A-record addresses registered to domain `google.com`.",
+    "hint1": "Think 'domain information groper'.",
+    "hint2": "Syntax: dig google.com.",
+    "solution": "dig google.com",
+    "accepted": [
+      "dig google.com",
+      "dig google.com +short"
+    ],
+    "explanation": "The 'dig' command is a DNS lookup tool. It queries DNS name servers to diagnose resolution issues and verify active A, MX, or TXT records.",
+    "mock_output": ";; ANSWER SECTION:\ngoogle.com.\t\t300\tIN\tA\t142.250.190.46"
+  },
+  {
+    "id": 74,
+    "title": "nslookup",
+    "category": "Networking & Diagnostics",
+    "scenario": "Perform a simple DNS name query to resolve the domain target `yahoo.com` using the classic client name resolver.",
+    "hint1": "Think 'name server lookup'.",
+    "hint2": "Syntax: nslookup yahoo.com.",
+    "solution": "nslookup yahoo.com",
+    "accepted": [
+      "nslookup yahoo.com"
+    ],
+    "explanation": "The 'nslookup' utility queries DNS records. While 'dig' is preferred for complex queries, nslookup remains a cross-platform diagnostic standard.",
+    "mock_output": "Server:\t\t127.0.0.53\nAddress:\t127.0.0.53#53\n\nNon-authoritative answer:\nName:\tyahoo.com\nAddress: 74.6.231.21"
+  },
+  {
+    "id": 75,
+    "title": "curl",
+    "category": "Networking & Diagnostics",
+    "scenario": "Perform a command-line HTTP GET request to fetch and print the raw page HTML of the URL `https://example.com`.",
+    "hint1": "Think 'client URL'.",
+    "hint2": "Syntax: curl https://example.com.",
+    "solution": "curl https://example.com",
+    "accepted": [
+      "curl https://example.com",
+      "curl -L https://example.com",
+      "curl -i https://example.com"
+    ],
+    "explanation": "The 'curl' utility transfers data over network protocols. It is standard for executing REST API calls and verifying HTTP server header responses.",
+    "mock_output": "<!doctype html>\n<html>\n<head>\n    <title>Example Domain</title>..."
+  },
+  {
+    "id": 76,
+    "title": "wget",
+    "category": "Networking & Diagnostics",
+    "scenario": "Securely download a remote compressed installation bundle `https://example.com/assets/bin.tar.gz` directly into your current directory.",
+    "hint1": "Think 'web get'.",
+    "hint2": "Syntax: wget [URL].",
+    "solution": "wget https://example.com/assets/bin.tar.gz",
+    "accepted": [
+      "wget https://example.com/assets/bin.tar.gz",
+      "wget -c https://example.com/assets/bin.tar.gz"
+    ],
+    "explanation": "The 'wget' utility is a non-interactive file downloader that supports downloads over HTTP, HTTPS, and FTP protocols.",
+    "mock_output": "Connecting to example.com... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 1048576 (1.0M) [application/x-gzip]\nSaving to: 'bin.tar.gz'"
+  },
+  {
+    "id": 77,
+    "title": "nc",
+    "category": "Networking & Diagnostics",
+    "scenario": "Establish a raw TCP connection socket (port scan) to check if IP `192.168.1.10` has the service port `22` open.",
+    "hint1": "Think 'netcat'. Use flags to scan without sending data.",
+    "hint2": "Use '-z' (zero-I/O scan mode) and '-v' (verbose) with 'nc' on port '22'.",
+    "solution": "nc -zv 192.168.1.10 22",
+    "accepted": [
+      "nc -zv 192.168.1.10 22",
+      "nc -w 2 -zv 192.168.1.10 22",
+      "netcat -zv 192.168.1.10 22"
+    ],
+    "explanation": "The 'nc' (netcat) utility is a network tool for reading and writing socket data. Using `-zv` probes port state without transmitting payload.",
+    "mock_output": "Connection to 192.168.1.10 22 port [tcp/ssh] succeeded!"
+  },
+  {
+    "id": 78,
+    "title": "nmap",
+    "category": "Networking & Diagnostics",
+    "scenario": "Perform a standard security port scan of target IP `192.168.1.1` to discover active open network services.",
+    "hint1": "Think 'network mapper'.",
+    "hint2": "Syntax: nmap 192.168.1.1.",
+    "solution": "nmap 192.168.1.1",
+    "accepted": [
+      "nmap 192.168.1.1",
+      "sudo nmap 192.168.1.1",
+      "nmap -F 192.168.1.1"
+    ],
+    "explanation": "The 'nmap' utility scans ports and audits host services to identify open interfaces and potential entry vulnerabilities.",
+    "mock_output": "Starting Nmap 7.80\nNmap scan report for 192.168.1.1\nPORT    STATE SERVICE\n22/tcp  open  ssh\n80/tcp  open  http\n443/tcp open  https"
+  },
+  {
+    "id": 79,
+    "title": "ufw",
+    "category": "Networking & Diagnostics",
+    "scenario": "Enable firewall rules on your system to immediately permit incoming connections on port `80` (HTTP).",
+    "hint1": "Think 'uncomplicated firewall'. Use sudo.",
+    "hint2": "Syntax: sudo ufw allow 80.",
+    "solution": "sudo ufw allow 80",
+    "accepted": [
+      "sudo ufw allow 80",
+      "sudo ufw allow 80/tcp",
+      "ufw allow 80"
+    ],
+    "explanation": "The 'ufw' utility provides a simplified command-line wrapper for iptables rules, easing firewall port management.",
+    "mock_output": "Rule added\nRule added (v6)"
+  },
+  {
+    "id": 80,
+    "title": "iptables",
+    "category": "Networking & Diagnostics",
+    "scenario": "List all active IP packet filtering firewall rule tables in numeric format to audit current connections policies.",
+    "hint1": "Think 'IP tables'. Use sudo.",
+    "hint2": "Use flags '-L' (list) and '-n' (numeric outputs) together.",
+    "solution": "sudo iptables -Ln",
+    "accepted": [
+      "sudo iptables -Ln",
+      "sudo iptables -L -n",
+      "sudo iptables -nvL",
+      "iptables -Ln"
+    ],
+    "explanation": "The 'iptables' utility manages the netfilter framework rules inside the Linux kernel, enabling packet-filtering and NAT routing controls.",
+    "mock_output": "Chain INPUT (policy ACCEPT)\ntarget     prot opt source               destination         \nACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:22"
+  },
+  {
+    "id": 81,
+    "title": "mount",
+    "category": "Storage & Filesystems",
+    "scenario": "Mount a physical disk partition `/dev/sdb1` to the system storage directory path `/mnt/data`.",
+    "hint1": "Use the 'mount' command. Sudo is required.",
+    "hint2": "Syntax: sudo mount [partition] [mountpoint].",
+    "solution": "sudo mount /dev/sdb1 /mnt/data",
+    "accepted": [
+      "sudo mount /dev/sdb1 /mnt/data",
+      "mount /dev/sdb1 /mnt/data"
+    ],
+    "explanation": "The 'mount' command attaches external filesystems to the system's root hierarchy at a designated mount directory.",
+    "mock_output": ""
+  },
+  {
+    "id": 82,
+    "title": "umount",
+    "category": "Storage & Filesystems",
+    "scenario": "Safely detach (unmount) the active mounted drive location at `/mnt/data` from the system directory tree.",
+    "hint1": "Be careful with spelling - there is no 'n' in the command name.",
+    "hint2": "Syntax: sudo umount /mnt/data.",
+    "solution": "sudo umount /mnt/data",
+    "accepted": [
+      "sudo umount /mnt/data",
+      "umount /mnt/data"
+    ],
+    "explanation": "The 'umount' utility detaches mounted device links, flushing write buffers to prevent storage volume corruption.",
+    "mock_output": ""
+  },
+  {
+    "id": 83,
+    "title": "fdisk",
+    "category": "Storage & Filesystems",
+    "scenario": "Open the partition table wizard layout for the primary physical storage disk `/dev/sda` to inspect sector details.",
+    "hint1": "Think 'format disk'. Requires sudo.",
+    "hint2": "List or open using fdisk: sudo fdisk -l /dev/sda or sudo fdisk /dev/sda.",
+    "solution": "sudo fdisk -l /dev/sda",
+    "accepted": [
+      "sudo fdisk -l /dev/sda",
+      "sudo fdisk /dev/sda",
+      "fdisk -l /dev/sda"
+    ],
+    "explanation": "The 'fdisk' utility manipulates MBR partition tables, helping administrators create, delete, and evaluate partition details on local disks.",
+    "mock_output": "Disk /dev/sda: 80 GiB, 85899345920 bytes, 167772160 sectors\nUnits: sectors of 1 * 512 = 512 bytes\nDevice     Boot Start       End   Sectors Size Id Type\n/dev/sda1  *     2048 167772126 167770079  80G 83 Linux"
+  },
+  {
+    "id": 84,
+    "title": "parted",
+    "category": "Storage & Filesystems",
+    "scenario": "Launch the modern GNU partition editor interface on physical drive `/dev/sdb` supporting GUID Partition Tables (GPT).",
+    "hint1": "Think 'partition editor'. Requires sudo.",
+    "hint2": "Syntax: sudo parted /dev/sdb.",
+    "solution": "sudo parted /dev/sdb",
+    "accepted": [
+      "sudo parted /dev/sdb",
+      "parted /dev/sdb"
+    ],
+    "explanation": "The 'parted' command manages disk partitioning. Unlike 'fdisk', parted supports modern GPT volumes larger than 2 Terabytes.",
+    "mock_output": "GNU Parted 3.3\nUsing /dev/sdb\nWelcome to GNU Parted! Type 'help' to view commands.\n(parted) "
+  },
+  {
+    "id": 85,
+    "title": "mkfs",
+    "category": "Storage & Filesystems",
+    "scenario": "Format a raw physical disk partition `/dev/sdb2` with the standard ext4 journaling filesystem.",
+    "hint1": "Think 'make filesystem'. Requires sudo.",
+    "hint2": "Use the format type flag: sudo mkfs.ext4 /dev/sdb2.",
+    "solution": "sudo mkfs.ext4 /dev/sdb2",
+    "accepted": [
+      "sudo mkfs.ext4 /dev/sdb2",
+      "sudo mkfs -t ext4 /dev/sdb2",
+      "mkfs.ext4 /dev/sdb2"
+    ],
+    "explanation": "The 'mkfs' command formats blocks with a designated filesystem structure (e.g. ext4, XFS, NTFS), preparing storage partitions for mounting.",
+    "mock_output": "mke2fs 1.45.6 (20-Mar-2020)\nCreating filesystem with 262144 4k blocks and 65536 inodes\nFilesystem UUID: e9af32bc-cda1-40ff-9a1b-12d483bc1234"
+  },
+  {
+    "id": 86,
+    "title": "tune2fs",
+    "category": "Storage & Filesystems",
+    "scenario": "Display system filesystem parameters and metadata details for partition `/dev/sda1`.",
+    "hint1": "Think 'tune ext2/ext3/ext4 filesystem'. Requires sudo.",
+    "hint2": "Use the listing flag '-l' (list) with tune2fs: sudo tune2fs -l /dev/sda1.",
+    "solution": "sudo tune2fs -l /dev/sda1",
+    "accepted": [
+      "sudo tune2fs -l /dev/sda1",
+      "tune2fs -l /dev/sda1"
+    ],
+    "explanation": "The 'tune2fs' tool adjusts parameters on ext2/ext3/ext4 filesystems. The `-l` flag dumps configuration details, including mount counts and UUIDs.",
+    "mock_output": "tune2fs 1.45.6\nFilesystem volume name:   <none>\nLast mounted on:          /\nFilesystem UUID:          f12a32bc-12df-41a2-b91c-8bc0928cd"
+  },
+  {
+    "id": 87,
+    "title": "pvcreate",
+    "category": "Storage & Filesystems",
+    "scenario": "Initialize a raw physical disk partition `/dev/sdb1` for use inside Logical Volume Management (LVM).",
+    "hint1": "Think 'physical volume create'. Requires sudo.",
+    "hint2": "Syntax: sudo pvcreate /dev/sdb1.",
+    "solution": "sudo pvcreate /dev/sdb1",
+    "accepted": [
+      "sudo pvcreate /dev/sdb1",
+      "pvcreate /dev/sdb1"
+    ],
+    "explanation": "The 'pvcreate' command formats disks or partitions into LVM physical volumes, allowing them to be grouped into storage pools.",
+    "mock_output": "  Physical volume \"/dev/sdb1\" successfully created."
+  },
+  {
+    "id": 88,
+    "title": "vgcreate",
+    "category": "Storage & Filesystems",
+    "scenario": "Combine the initialized physical LVM volume `/dev/sdb1` into a new LVM volume group named `data_vg`.",
+    "hint1": "Think 'volume group create'. Requires sudo.",
+    "hint2": "Syntax: sudo vgcreate data_vg /dev/sdb1.",
+    "solution": "sudo vgcreate data_vg /dev/sdb1",
+    "accepted": [
+      "sudo vgcreate data_vg /dev/sdb1",
+      "vgcreate data_vg /dev/sdb1"
+    ],
+    "explanation": "The 'vgcreate' utility combines physical volumes into administrative storage pools called Volume Groups.",
+    "mock_output": "  Volume group \"data_vg\" successfully created with 1 physical volumes."
+  },
+  {
+    "id": 89,
+    "title": "lvcreate",
+    "category": "Storage & Filesystems",
+    "scenario": "Create a new LVM logical volume named `app_lv` inside volume group `data_vg` with a size of exactly 50 Gigabytes.",
+    "hint1": "Think 'logical volume create'. Requires sudo.",
+    "hint2": "Use size flag '-L 50G' and name flag '-n app_lv'. Syntax: sudo lvcreate -L 50G -n app_lv data_vg.",
+    "solution": "sudo lvcreate -L 50G -n app_lv data_vg",
+    "accepted": [
+      "sudo lvcreate -L 50G -n app_lv data_vg",
+      "sudo lvcreate --size 50G --name app_lv data_vg",
+      "lvcreate -L 50G -n app_lv data_vg"
+    ],
+    "explanation": "The 'lvcreate' utility allocates space from a volume group to create a Logical Volume, which acts as a virtual partition.",
+    "mock_output": "  Logical volume \"app_lv\" created."
+  },
+  {
+    "id": 90,
+    "title": "lvs",
+    "category": "Storage & Filesystems",
+    "scenario": "Retrieve a quick summary of all active LVM Logical Volumes.",
+    "hint1": "Think 'logical volumes status/summary'. Requires sudo.",
+    "hint2": "A single word command: sudo lvs.",
+    "solution": "sudo lvs",
+    "accepted": [
+      "sudo lvs",
+      "lvs"
+    ],
+    "explanation": "The 'lvs' command prints reports of LVM Logical Volumes, showing their sizes and volume group associations.",
+    "mock_output": "  LV     VG      Attr       LSize  Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  app_lv data_vg -wi-a----- 50.00g                                                    "
+  },
+  {
+    "id": 91,
+    "title": "vgs",
+    "category": "Storage & Filesystems",
+    "scenario": "Retrieve a quick summary of all active LVM Volume Groups.",
+    "hint1": "Think 'volume groups status/summary'. Requires sudo.",
+    "hint2": "A single word command: sudo vgs.",
+    "solution": "sudo vgs",
+    "accepted": [
+      "sudo vgs",
+      "vgs"
+    ],
+    "explanation": "The 'vgs' command prints reports of LVM Volume Groups, showing allocations and free space.",
+    "mock_output": "  VG      #PV #LV #SN Attr   VSize   VFree  \n  data_vg   1   1   0 wz--n- <99.98g <49.98g"
+  },
+  {
+    "id": 92,
+    "title": "pvs",
+    "category": "Storage & Filesystems",
+    "scenario": "Retrieve a quick summary of all active LVM Physical Volumes.",
+    "hint1": "Think 'physical volumes status/summary'. Requires sudo.",
+    "hint2": "A single word command: sudo pvs.",
+    "solution": "sudo pvs",
+    "accepted": [
+      "sudo pvs",
+      "pvs"
+    ],
+    "explanation": "The 'pvs' command prints reports of LVM Physical Volumes, showing partition mappings and allocations.",
+    "mock_output": "  PV         VG      Fmt  Attr PSize   PFree  \n  /dev/sdb1  data_vg lvm2 a--  99.98g <49.98g"
+  },
+  {
+    "id": 93,
+    "title": "systemctl",
+    "category": "Service & Systemd",
+    "scenario": "Enable an installed background service named `nginx` to automatically launch on system boot, and start it immediately.",
+    "hint1": "Think 'system control' (systemd). Requires sudo.",
+    "hint2": "Use '--now' with 'enable'. Syntax: sudo systemctl enable --now nginx.",
+    "solution": "sudo systemctl enable --now nginx",
+    "accepted": [
+      "sudo systemctl enable --now nginx",
+      "sudo systemctl enable nginx --now",
+      "sudo systemctl start nginx && sudo systemctl enable nginx",
+      "systemctl enable --now nginx"
+    ],
+    "explanation": "The 'systemctl' command manages systemd services. The `--now` flag combined with `enable` configures boot startup and triggers service launch in a single execution.",
+    "mock_output": "Created symlink /etc/systemd/system/multi-user.target.wants/nginx.service \u2192 /lib/systemd/system/nginx.service."
+  },
+  {
+    "id": 94,
+    "title": "journalctl",
+    "category": "Service & Systemd",
+    "scenario": "View the systemd journal logs specifically for the service daemon named `nginx`, showing the newest logs first.",
+    "hint1": "Think 'journal control'. Use service flag '-u' and follow flag '-f' or reverse '-r'.",
+    "hint2": "Use '-u nginx' with journalctl: sudo journalctl -u nginx.",
+    "solution": "sudo journalctl -u nginx",
+    "accepted": [
+      "sudo journalctl -u nginx",
+      "journalctl -u nginx",
+      "sudo journalctl -u nginx -n 50"
+    ],
+    "explanation": "The 'journalctl' utility queries the systemd journal database. The `-u` flag isolates entries to the specified service unit.",
+    "mock_output": "-- Logs begin at Sat 2026-06-13 08:00:01 UTC. --\nJun 14 10:43:01 sysadmin-node-1 systemd[1]: Starting nginx.service...\nJun 14 10:43:02 sysadmin-node-1 systemd[1]: Started nginx.service."
+  },
+  {
+    "id": 95,
+    "title": "cron",
+    "category": "Service & Systemd",
+    "scenario": "Start or query status of the background task automation cron daemon service.",
+    "hint1": "Check the service status using systemctl on 'cron'.",
+    "hint2": "Syntax: sudo systemctl status cron.",
+    "solution": "sudo systemctl status cron",
+    "accepted": [
+      "sudo systemctl status cron",
+      "systemctl status cron",
+      "sudo service cron status"
+    ],
+    "explanation": "The 'cron' daemon executes scheduled shell scripts. Monitoring its status ensures that automated backup and maintenance jobs are running.",
+    "mock_output": "\u25cf cron.service - Regular background program processing daemon\n   Loaded: loaded (/lib/systemd/system/cron.service; enabled; vendor preset: enabled)\n   Active: active (running) since Sat 2026-06-13 08:00:00 UTC"
+  },
+  {
+    "id": 96,
+    "title": "crontab",
+    "category": "Service & Systemd",
+    "scenario": "Open your user's personal job scheduling crontab file for editing in the terminal.",
+    "hint1": "Think 'cron table'.",
+    "hint2": "Use the edit flag '-e' with 'crontab'.",
+    "solution": "crontab -e",
+    "accepted": [
+      "crontab -e",
+      "sudo crontab -e"
+    ],
+    "explanation": "The 'crontab' utility manages automated tasks. The `-e` flag opens the configuration file inside the system's default text editor.",
+    "mock_output": "[Interactive Crontab Editor Interface Opened]"
+  },
+  {
+    "id": 97,
+    "title": "at",
+    "category": "Service & Systemd",
+    "scenario": "Schedule an automated system execution script `/opt/backup.sh` to run exactly once at '11:00 PM' today.",
+    "hint1": "The utility is 'at'. Use syntax: at 23:00.",
+    "hint2": "Type 'at 23:00' and pass the script inside. Syntax: echo '/opt/backup.sh' | at 23:00.",
+    "solution": "echo \"/opt/backup.sh\" | at 23:00",
+    "accepted": [
+      "echo \"/opt/backup.sh\" | at 23:00",
+      "echo '/opt/backup.sh' | at 23:00",
+      "at 23:00",
+      "sudo at 23:00"
+    ],
+    "explanation": "The 'at' utility schedules one-off tasks at a specific time, unlike the recurring schedules managed by cron.",
+    "mock_output": "warning: commands will be executed using /bin/sh\njob 3 at Sun Jun 14 23:00:00 2026"
+  },
+  {
+    "id": 98,
+    "title": "apt",
+    "category": "Package & Service Admin",
+    "scenario": "Install the diagnostic network utility `tcpdump` onto an Ubuntu server using the default package manager.",
+    "hint1": "Think 'advanced package tool'. Requires sudo.",
+    "hint2": "Syntax: sudo apt install tcpdump.",
+    "solution": "sudo apt install tcpdump",
+    "accepted": [
+      "sudo apt install tcpdump",
+      "sudo apt-get install tcpdump",
+      "apt install tcpdump"
+    ],
+    "explanation": "The 'apt' command is the standard package manager for Debian and Ubuntu distributions, automating package installation and dependency resolution.",
+    "mock_output": "Reading package lists... Done\nBuilding dependency tree... Done\nThe following NEW packages will be installed:\n  tcpdump\n0 upgraded, 1 newly installed, 0 to remove."
+  },
+  {
+    "id": 99,
+    "title": "dpkg",
+    "category": "Package & Service Admin",
+    "scenario": "Perform a low-level installation of a local Debian package file `/tmp/package.deb` bypass-fetching remote repos.",
+    "hint1": "Think 'Debian package manager'. Requires sudo.",
+    "hint2": "Use the install flag '-i' with 'dpkg'.",
+    "solution": "sudo dpkg -i /tmp/package.deb",
+    "accepted": [
+      "sudo dpkg -i /tmp/package.deb",
+      "dpkg -i /tmp/package.deb"
+    ],
+    "explanation": "The 'dpkg' utility provides low-level package operations, installing local `.deb` files directly without fetching from remote repositories.",
+    "mock_output": "Selecting previously unselected package my-app.\nPreparing to unpack /tmp/package.deb ...\nUnpacking my-app (1.0.0) ...\nSetting up my-app (1.0.0) ..."
+  },
+  {
+    "id": 100,
+    "title": "sysctl",
+    "category": "Package & Service Admin",
+    "scenario": "Immediately enable IP packet forwarding in the active Linux kernel memory without requiring a system reboot.",
+    "hint1": "Think 'system control' (kernel parameter tweaking). Requires sudo.",
+    "hint2": "Set 'net.ipv4.ip_forward=1' using the '-w' flag: sudo sysctl -w net.ipv4.ip_forward=1.",
+    "solution": "sudo sysctl -w net.ipv4.ip_forward=1",
+    "accepted": [
+      "sudo sysctl -w net.ipv4.ip_forward=1",
+      "sudo sysctl -w net/ipv4/ip_forward=1",
+      "sysctl -w net.ipv4.ip_forward=1"
+    ],
+    "explanation": "The 'sysctl' utility modifies kernel parameters at runtime. The `-w` flag applies changes directly to the running kernel configuration.",
+    "mock_output": "net.ipv4.ip_forward = 1"
+  },
+  {
+    "id": 101,
+    "title": "dmesg",
+    "category": "Package & Service Admin",
+    "scenario": "Inspect and dump the kernel's ring buffer logs to diagnose recent hardware additions or low-level physical disk errors.",
+    "hint1": "Think 'driver message'. Requires sudo.",
+    "hint2": "A single word command: sudo dmesg.",
+    "solution": "sudo dmesg",
+    "accepted": [
+      "sudo dmesg",
+      "dmesg",
+      "sudo dmesg | tail -n 50"
+    ],
+    "explanation": "The 'dmesg' command displays driver and kernel boot log messages, which is crucial for troubleshooting hardware or kernel-level errors.",
+    "mock_output": "[12040.124012] ext4_orphan_cleanup: deleting unreferenced inode 140232\n[12040.124089] EXT4-fs (sda1): re-mounted. Opts: errors=remount-ro"
+  },
+  {
+    "id": 102,
+    "title": "reboot",
+    "category": "Package & Service Admin",
+    "scenario": "Immediately command the system to shut down and start a clean reboot cycle.",
+    "hint1": "The command is 'reboot'. Requires sudo.",
+    "hint2": "Syntax: sudo reboot.",
+    "solution": "sudo reboot",
+    "accepted": [
+      "sudo reboot",
+      "reboot",
+      "sudo shutdown -r now"
+    ],
+    "explanation": "The 'reboot' utility triggers a clean system restart, terminating processes and unmounting filesystems before resetting physical or virtual nodes.",
+    "mock_output": "Connection to sysadmin-node-1 closed by remote host."
+  },
+  {
+    "id": 103,
+    "title": "shutdown",
+    "category": "Package & Service Admin",
+    "scenario": "Command the system to immediately halt and power down the physical server node.",
+    "hint1": "Think 'shutdown'. Requires sudo.",
+    "hint2": "Use argument 'now' with 'shutdown -h' (halt) or 'shutdown'. Syntax: sudo shutdown -h now.",
+    "solution": "sudo shutdown -h now",
+    "accepted": [
+      "sudo shutdown -h now",
+      "sudo shutdown now",
+      "sudo poweroff",
+      "shutdown now"
+    ],
+    "explanation": "The 'shutdown' command initiates a controlled system halt, notifying users and safely unmounting storage volumes.",
+    "mock_output": "System is going down for power off NOW!"
+  }
+];
+    </script>
+
+    <!-- Core Interactive Application Engine -->
+    <script>
+        // State variables
+        let currentIndex = 0;
+        let activeFilter = 'all'; // 'all', 'review', 'unsolved'
+        let activeCategoryFilter = 'all';
+        let filteredIndices = []; // Array of global indices pointing to commandsData
+        
+        let commandHistory = [];
+        let historyPointer = -1;
+        
+        // Active Study Mode State: 'sandbox' | 'mcq' | 'tf'
+        let studyMode = 'sandbox';
+        let mcqCurrentChoices = [];
+        let tfCurrentState = { statement: "", correctIsTrue: true, choiceValue: "" };
+
+        // Terminal Sudo Engine State
+        let isSudoPasswordPrompt = false;
+        let sudoPendingCommandString = "";
+        
+        // Progress store
+        let progressStore = {}; // { cardId: { completed: false, rating: null } }
+
+        // Load progress from localStorage
+        function loadProgress() {
+            const stored = localStorage.getItem('linux_sysadmin_progress');
+            if (stored) {
+                try {
+                    progressStore = JSON.parse(stored);
+                } catch(e) {
+                    console.error("Error parsing progress", e);
+                    progressStore = {};
+                }
+            } else {
+                progressStore = {};
+            }
+            // Ensure every card has a entry
+            commandsData.forEach(cmd => {
+                if (!progressStore[cmd.id]) {
+                    progressStore[cmd.id] = { completed: false, rating: null };
+                }
+            });
+            updateStatsUI();
+        }
+
+        function saveProgress() {
+            localStorage.setItem('linux_sysadmin_progress', JSON.stringify(progressStore));
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            let total = commandsData.length;
+            let completed = 0;
+            let mastered = 0;
+            let good = 0;
+            let review = 0;
+
+            commandsData.forEach(cmd => {
+                const prog = progressStore[cmd.id];
+                if (prog) {
+                    if (prog.completed) completed++;
+                    if (prog.rating === 'mastered') mastered++;
+                    else if (prog.rating === 'good') good++;
+                    else if (prog.rating === 'review') review++;
+                }
+            });
+
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progress-percentage').innerText = percent + '%';
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('count-mastered').innerText = mastered;
+            document.getElementById('count-good').innerText = good;
+            document.getElementById('count-review').innerText = review;
+        }
+
+        // DOM elements
+        const listContainer = document.getElementById('card-list');
+        const terminalScreen = document.getElementById('terminal-screen');
+        const terminalHistory = document.getElementById('terminal-history');
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalPrompt = document.getElementById('terminal-prompt');
+        const explanationPanel = document.getElementById('explanation-panel');
+        const explanationText = document.getElementById('explanation-text');
+        
+        // Sidebar Toggling mechanism as requested by user
+        let sidebarCollapsed = false;
+        const sidebarPanel = document.getElementById('sidebar-panel');
+        const studyPanel = document.getElementById('study-panel');
+        const terminalPanel = document.getElementById('terminal-panel');
+        const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
+        const toggleSidebarText = document.getElementById('toggle-sidebar-text');
+        const toggleSidebarIcon = document.getElementById('toggle-sidebar-icon');
+
+        btnToggleSidebar.addEventListener('click', () => {
+            sidebarCollapsed = !sidebarCollapsed;
+            if (sidebarCollapsed) {
+                // Collapse sidebar
+                sidebarPanel.classList.add('hidden');
+                // Adjust layout spacing
+                studyPanel.classList.remove('lg:col-span-4');
+                studyPanel.classList.add('lg:col-span-5');
+                terminalPanel.classList.remove('lg:col-span-5');
+                terminalPanel.classList.add('lg:col-span-7');
+                
+                toggleSidebarText.innerText = "Show Command List";
+                toggleSidebarIcon.innerText = "📁";
+            } else {
+                // Expand sidebar
+                sidebarPanel.classList.remove('hidden');
+                
+                studyPanel.classList.remove('lg:col-span-5');
+                studyPanel.classList.add('lg:col-span-4');
+                terminalPanel.classList.remove('lg:col-span-7');
+                terminalPanel.classList.add('lg:col-span-5');
+                
+                toggleSidebarText.innerText = "Hide Command List";
+                toggleSidebarIcon.innerText = "📂";
+            }
+        });
+
+        // Setup Filter triggers
+        document.getElementById('filter-category').addEventListener('change', (e) => {
+            activeCategoryFilter = e.target.value;
+            buildFilteredIndexList();
+            renderCardList();
+            if (filteredIndices.length > 0) {
+                loadCard(filteredIndices[0]);
+            }
+        });
+
+        document.getElementById('filter-all').addEventListener('click', (e) => {
+            setActiveFilterButton(e.target);
+            activeFilter = 'all';
+            buildFilteredIndexList();
+            renderCardList();
+        });
+
+        document.getElementById('filter-review').addEventListener('click', (e) => {
+            setActiveFilterButton(e.target);
+            activeFilter = 'review';
+            buildFilteredIndexList();
+            renderCardList();
+        });
+
+        document.getElementById('filter-unsolved').addEventListener('click', (e) => {
+            setActiveFilterButton(e.target);
+            activeFilter = 'unsolved';
+            buildFilteredIndexList();
+            renderCardList();
+        });
+
+        function setActiveFilterButton(btn) {
+            document.getElementById('filter-all').classList.remove('active', 'bg-slate-700');
+            document.getElementById('filter-review').classList.remove('active', 'bg-slate-700');
+            document.getElementById('filter-unsolved').classList.remove('active', 'bg-slate-700');
+            btn.classList.add('active', 'bg-slate-700');
+        }
+
+        // Build list of active card indices
+        function buildFilteredIndexList() {
+            filteredIndices = [];
+            commandsData.forEach((cmd, idx) => {
+                // Category Filter check
+                if (activeCategoryFilter !== 'all' && cmd.category !== activeCategoryFilter) {
+                    return;
+                }
+                
+                // Status Filter check
+                const prog = progressStore[cmd.id];
+                if (activeFilter === 'review' && prog.rating !== 'review') {
+                    return;
+                }
+                if (activeFilter === 'unsolved' && prog.completed) {
+                    return;
+                }
+                
+                filteredIndices.push(idx);
+            });
+        }
+
+        // Render Sidebar Cards
+        function renderCardList() {
+            listContainer.innerHTML = '';
+            
+            if (filteredIndices.length === 0) {
+                listContainer.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">No commands match this filter criteria.</div>`;
+                return;
+            }
+
+            filteredIndices.forEach((globalIdx) => {
+                const cmd = commandsData[globalIdx];
+                const prog = progressStore[cmd.id];
+                
+                let ratingColor = 'bg-slate-800';
+                if (prog.rating === 'mastered') ratingColor = 'bg-blue-500/20 text-blue-300 border-blue-500/30';
+                else if (prog.rating === 'good') ratingColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+                else if (prog.rating === 'review') ratingColor = 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+
+                const cardEl = document.createElement('div');
+                cardEl.className = `p-3.5 border-b border-slate-800 cursor-pointer hover:bg-slate-800/40 transition-colors flex justify-between items-start ${globalIdx === currentIndex ? 'bg-slate-800 border-l-4 border-l-emerald-500 pl-2.5' : ''}`;
+                cardEl.innerHTML = `
+                    <div class="flex-1 min-w-0 pr-2">
+                        <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 leading-none">${cmd.category}</span>
+                            ${prog.completed ? '<span class="text-[10px] text-emerald-400 font-bold leading-none">✓</span>' : ''}
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-200 truncate code-font">${cmd.title}</h4>
+                        <p class="text-[11px] text-slate-400 truncate mt-0.5">${cmd.scenario}</p>
+                    </div>
+                    ${prog.rating ? `
+                        <span class="text-[9px] px-1.5 py-0.5 rounded border ${ratingColor} capitalize font-semibold leading-none select-none">${prog.rating === 'review' ? 'Again' : prog.rating}</span>
+                    ` : ''}
+                `;
+                
+                cardEl.addEventListener('click', () => {
+                    loadCard(globalIdx);
+                });
+                
+                listContainer.appendChild(cardEl);
+            });
+        }
+
+        // Study Mode switching triggers
+        const modeSandbox = document.getElementById('mode-sandbox');
+        const modeMcq = document.getElementById('mode-mcq');
+        const modeTf = document.getElementById('mode-tf');
+
+        const sandboxControls = document.getElementById('sandbox-study-controls');
+        const mcqControls = document.getElementById('mcq-study-controls');
+        const tfControls = document.getElementById('tf-study-controls');
+        const terminalPromptRow = document.getElementById('terminal-prompt-row');
+        const terminalWelcomeText = document.getElementById('terminal-welcome-text');
+
+        function setStudyMode(mode) {
+            studyMode = mode;
+            
+            // Set styles on segment controls
+            [modeSandbox, modeMcq, modeTf].forEach(btn => {
+                btn.className = "flex-1 text-xs py-2 rounded-lg font-semibold text-slate-400 hover:text-slate-200 transition-all";
+            });
+
+            sandboxControls.classList.add('hidden');
+            mcqControls.classList.add('hidden');
+            tfControls.classList.add('hidden');
+            
+            // By default, keep prompt visible
+            terminalPromptRow.classList.remove('hidden');
+            terminalWelcomeText.classList.remove('hidden');
+
+            if (mode === 'sandbox') {
+                modeSandbox.className = "flex-1 text-xs py-2 rounded-lg font-semibold text-emerald-400 bg-slate-950 border border-slate-800/30 transition-all shadow-inner";
+                sandboxControls.classList.remove('hidden');
+            } else if (mode === 'mcq') {
+                modeMcq.className = "flex-1 text-xs py-2 rounded-lg font-semibold text-emerald-400 bg-slate-950 border border-slate-800/30 transition-all shadow-inner";
+                mcqControls.classList.remove('hidden');
+                // Hide direct keyboard entry row for better user experience in multiple-choice
+                terminalPromptRow.classList.add('hidden');
+                terminalWelcomeText.classList.add('hidden');
+                buildMCQChoices();
+            } else if (mode === 'tf') {
+                modeTf.className = "flex-1 text-xs py-2 rounded-lg font-semibold text-emerald-400 bg-slate-950 border border-slate-800/30 transition-all shadow-inner";
+                tfControls.classList.remove('hidden');
+                // Hide keyboard entry during T/F
+                terminalPromptRow.classList.add('hidden');
+                terminalWelcomeText.classList.add('hidden');
+                buildTFStatement();
+            }
+
+            // Sync card state
+            loadCard(currentIndex);
+        }
+
+        modeSandbox.addEventListener('click', () => setStudyMode('sandbox'));
+        modeMcq.addEventListener('click', () => setStudyMode('mcq'));
+        modeTf.addEventListener('click', () => setStudyMode('tf'));
+
+        // Multiple Choice MCQ Distractors Builder
+        function buildMCQChoices() {
+            const activeCard = commandsData[currentIndex];
+            const choices = [activeCard.solution];
+            
+            // Select 3 random distractors
+            const tempSolutions = commandsData
+                .map(c => c.solution)
+                .filter(s => s !== activeCard.solution);
+
+            // Shuffle array helper
+            const shuffledTemp = tempSolutions.sort(() => 0.5 - Math.random());
+            
+            // Pick first 3
+            choices.push(shuffledTemp[0], shuffledTemp[1], shuffledTemp[2]);
+            
+            // Shuffle final choices list
+            mcqCurrentChoices = choices.sort(() => 0.5 - Math.random());
+            renderMCQGrid();
+        }
+
+        function renderMCQGrid() {
+            const grid = document.getElementById('mcq-choices-grid');
+            grid.innerHTML = '';
+            
+            const prog = progressStore[commandsData[currentIndex].id];
+
+            mcqCurrentChoices.forEach((choice, idx) => {
+                const choiceBtn = document.createElement('button');
+                
+                // Set default styles
+                let btnStyle = "w-full text-left px-4 py-3 bg-slate-900 border border-slate-800 hover:bg-slate-850 hover:border-slate-700 text-slate-200 rounded-xl text-xs font-mono transition-all flex items-center justify-between";
+                let badge = "";
+
+                if (prog.completed) {
+                    const activeCard = commandsData[currentIndex];
+                    if (choice === activeCard.solution) {
+                        btnStyle = "w-full text-left px-4 py-3 bg-emerald-950/40 border border-emerald-800/80 text-emerald-300 rounded-xl text-xs font-mono transition-all flex items-center justify-between";
+                        badge = "<span class='text-emerald-400 font-bold'>✔ Correct</span>";
+                    } else {
+                        btnStyle = "w-full text-left px-4 py-3 bg-slate-950/50 border border-slate-900 text-slate-500 rounded-xl text-xs font-mono opacity-50 cursor-not-allowed flex items-center justify-between";
+                    }
+                }
+
+                choiceBtn.className = btnStyle;
+                choiceBtn.innerHTML = `<span>${choice}</span> ${badge}`;
+                
+                if (!prog.completed) {
+                    choiceBtn.addEventListener('click', () => handleMCQSelection(choice));
+                } else {
+                    choiceBtn.disabled = true;
+                }
+
+                grid.appendChild(choiceBtn);
+            });
+        }
+
+        function handleMCQSelection(selectedChoice) {
+            const activeCard = commandsData[currentIndex];
+            
+            // Simulate terminal input for consistency
+            appendTerminalOutput("⌨ MCQ INPUT: " + selectedChoice, "text-slate-400 italic");
+            
+            if (selectedChoice === activeCard.solution) {
+                // Correct answer selected
+                progressStore[activeCard.id].completed = true;
+                if (!progressStore[activeCard.id].rating) {
+                    progressStore[activeCard.id].rating = 'good';
+                }
+                saveProgress();
+
+                appendTerminalOutput(activeCard.mock_output, "text-emerald-400 font-mono mt-1 mb-2");
+                appendTerminalOutput("✓ CORRECT ANSWER: Command identified successfully.", "text-emerald-500 font-bold mb-2");
+                
+                loadCard(currentIndex); // Redraw
+            } else {
+                // Incorrect answer selected
+                appendTerminalOutput("bash: incorrect option matching. Try another choice or review hints.", "text-rose-500 text-xs");
+                
+                // Quick red alert flash on screen or custom output
+                appendTerminalOutput("✖ INCORRECT ANSWER. Try again.", "text-rose-500 font-bold mb-1");
+            }
+        }
+
+        // True/False Logic Builder
+        function buildTFStatement() {
+            const activeCard = commandsData[currentIndex];
+            const toss = Math.random() >= 0.5; // 50% chance for true statement
+            
+            if (toss) {
+                tfCurrentState.statement = `The command <code class="bg-slate-950 border border-slate-850 px-2 py-1 rounded text-emerald-400 font-mono text-xs">${activeCard.solution}</code> is used to:<br><span class="text-slate-300 block mt-2 text-sm">${activeCard.scenario}</span>`;
+                tfCurrentState.correctIsTrue = true;
+            } else {
+                // Pick a random distractor card
+                const randomCard = commandsData[Math.floor(Math.random() * commandsData.length)];
+                if (randomCard.id === activeCard.id) {
+                    // Fallback swap to make sure it's false
+                    const fallbackId = (currentIndex + 1) % commandsData.length;
+                    const fallbackCard = commandsData[fallbackId];
+                    tfCurrentState.statement = `The command <code class="bg-slate-950 border border-slate-850 px-2 py-1 rounded text-emerald-400 font-mono text-xs">${fallbackCard.solution}</code> is used to:<br><span class="text-slate-300 block mt-2 text-sm">${activeCard.scenario}</span>`;
+                } else {
+                    tfCurrentState.statement = `The command <code class="bg-slate-950 border border-slate-850 px-2 py-1 rounded text-emerald-400 font-mono text-xs">${randomCard.solution}</code> is used to:<br><span class="text-slate-300 block mt-2 text-sm">${activeCard.scenario}</span>`;
+                }
+                tfCurrentState.correctIsTrue = false;
+            }
+
+            document.getElementById('tf-statement-text').innerHTML = tfCurrentState.statement;
+            renderTFButtons();
+        }
+
+        function renderTFButtons() {
+            const btnTrue = document.getElementById('btn-tf-true');
+            const btnFalse = document.getElementById('btn-tf-false');
+            const prog = progressStore[commandsData[currentIndex].id];
+
+            // Reset buttons classes
+            btnTrue.className = "bg-slate-900 border border-slate-800 hover:bg-emerald-950/40 hover:border-emerald-800/60 text-slate-200 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2";
+            btnFalse.className = "bg-slate-900 border border-slate-800 hover:bg-rose-955/40 hover:border-rose-900/60 text-slate-200 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2";
+            btnTrue.disabled = false;
+            btnFalse.disabled = false;
+
+            if (prog.completed) {
+                btnTrue.disabled = true;
+                btnFalse.disabled = true;
+                
+                if (tfCurrentState.correctIsTrue) {
+                    btnTrue.className = "bg-emerald-950/40 border border-emerald-800 text-emerald-300 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-90";
+                    btnFalse.className = "bg-slate-950 border border-slate-900 text-slate-600 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-40";
+                } else {
+                    btnTrue.className = "bg-slate-950 border border-slate-900 text-slate-600 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-40";
+                    btnFalse.className = "bg-rose-955/40 border border-rose-900 text-rose-300 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-90";
+                }
+            }
+        }
+
+        function handleTFSelection(userIsTrue) {
+            const activeCard = commandsData[currentIndex];
+            const isCorrect = (userIsTrue === tfCurrentState.correctIsTrue);
+            
+            appendTerminalOutput(`☯ T/F SELECTION: User answered '${userIsTrue ? 'True' : 'False'}'`, "text-slate-400 italic");
+
+            if (isCorrect) {
+                // Correct verification
+                progressStore[activeCard.id].completed = true;
+                if (!progressStore[activeCard.id].rating) {
+                    progressStore[activeCard.id].rating = 'good';
+                }
+                saveProgress();
+
+                appendTerminalOutput(activeCard.mock_output, "text-emerald-400 font-mono mt-1 mb-2");
+                appendTerminalOutput("✓ CORRECT VERIFICATION: Statement evaluated correctly.", "text-emerald-500 font-bold mb-2");
+                
+                loadCard(currentIndex); // Redraw
+            } else {
+                // Incorrect verification
+                appendTerminalOutput("✖ INCORRECT EVALUATION. Read the command syntax parameters closely.", "text-rose-500 font-bold mb-1");
+            }
+        }
+
+        document.getElementById('btn-tf-true').addEventListener('click', () => handleTFSelection(true));
+        document.getElementById('btn-tf-false').addEventListener('click', () => handleTFSelection(false));
+
+
+        // Load card into view
+        function loadCard(index) {
+            currentIndex = index;
+            const cmd = commandsData[index];
+            const prog = progressStore[cmd.id];
+            
+            // Set fields
+            document.getElementById('card-category').innerText = cmd.category;
+            document.getElementById('card-index-label').innerText = `Card ${index + 1} / ${commandsData.length}`;
+            
+            // Update objective description
+            document.getElementById('card-scenario').innerText = cmd.scenario;
+            
+            // Populate hint texts
+            document.getElementById('hint1-content').innerText = cmd.hint1;
+            document.getElementById('hint2-content').innerText = cmd.hint2;
+            document.getElementById('solution-content').innerText = cmd.solution;
+
+            // Reset collapsible hints
+            collapseAllHints();
+
+            // Refresh rating button selections
+            document.querySelectorAll('.rating-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-emerald-500', 'bg-slate-800');
+                if (prog.rating && btn.getAttribute('data-rating') === prog.rating) {
+                    btn.classList.add('ring-2', 'ring-emerald-500', 'bg-slate-800');
+                }
+            });
+
+            // Update explanation block
+            if (prog.completed) {
+                explanationPanel.classList.remove('hidden');
+                explanationText.innerHTML = `
+                    <p class="mb-2"><strong>Execution Details:</strong></p>
+                    <pre class="bg-slate-950 p-3 rounded text-emerald-400 code-font text-xs overflow-x-auto border border-slate-800/50 mb-3">${cmd.solution}</pre>
+                    <p class="mb-2 leading-relaxed">${cmd.explanation}</p>
+                `;
+            } else {
+                explanationPanel.classList.add('hidden');
+            }
+
+            // Sync navigation highlight in sidebar
+            renderCardList();
+            
+            // Refresh MCQ or TF panels if active
+            if (studyMode === 'mcq') {
+                renderMCQGrid();
+            } else if (studyMode === 'tf') {
+                renderTFButtons();
+            }
+
+            // Auto focus terminal input for instant command execution
+            if (studyMode === 'sandbox') {
+                setTimeout(() => {
+                    terminalInput.focus();
+                }, 50);
+            }
+        }
+
+        function collapseAllHints() {
+            document.getElementById('hint1-content').classList.add('hidden');
+            document.getElementById('hint2-content').classList.add('hidden');
+            document.getElementById('solution-content').classList.add('hidden');
+            document.getElementById('hint1-icon').innerText = '+';
+            document.getElementById('hint2-icon').innerText = '+';
+            document.getElementById('solution-icon').innerText = '+';
+        }
+
+        // Toggle collapsible hint panels
+        function setupCollapsibleHint(btnId, contentId, iconId) {
+            document.getElementById(btnId).addEventListener('click', () => {
+                const content = document.getElementById(contentId);
+                const icon = document.getElementById(iconId);
+                if (content.classList.contains('hidden')) {
+                    content.classList.remove('hidden');
+                    icon.innerText = '−';
+                } else {
+                    content.classList.add('hidden');
+                    icon.innerText = '+';
+                }
+            });
+        }
+
+        setupCollapsibleHint('btn-hint1-toggle', 'hint1-content', 'hint1-icon');
+        setupCollapsibleHint('btn-hint2-toggle', 'hint2-content', 'hint2-icon');
+        setupCollapsibleHint('btn-solution-toggle', 'solution-content', 'solution-icon');
+
+        // Spaced Repetition Buttons click handling
+        document.querySelectorAll('.rating-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const rating = btn.getAttribute('data-rating');
+                const activeCard = commandsData[currentIndex];
+                
+                if (rating === 'skip') {
+                    // Just navigate next without rating changes
+                    navigateToNext();
+                    return;
+                }
+
+                // Apply rating
+                progressStore[activeCard.id].rating = rating;
+                
+                // If rated "good" or "mastered", we can consider it solved for completion statistics
+                if (rating === 'good' || rating === 'mastered') {
+                    progressStore[activeCard.id].completed = true;
+                } else if (rating === 'review') {
+                    // Do not mark as fully solved or complete if they request "Again"
+                }
+
+                saveProgress();
+                loadCard(currentIndex); // Redraw
+                
+                // Active scaffold: Auto-advance to next unsolved card after marking mastery!
+                setTimeout(() => {
+                    navigateToNextUnsolved();
+                }, 200);
+            });
+        });
+
+        // Navigation actions
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            if (currentIndex > 0) {
+                loadCard(currentIndex - 1);
+            }
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+            navigateToNext();
+        });
+
+        function navigateToNext() {
+            if (currentIndex < commandsData.length - 1) {
+                // If switching cards in MCQ/TF, regenerate options
+                if (studyMode === 'mcq') {
+                    setTimeout(() => buildMCQChoices(), 50);
+                } else if (studyMode === 'tf') {
+                    setTimeout(() => buildTFStatement(), 50);
+                }
+                loadCard(currentIndex + 1);
+            }
+        }
+
+        function navigateToNextUnsolved() {
+            // Find the next card from the current position that is not completed
+            let nextIndex = currentIndex;
+            for (let i = 1; i < commandsData.length; i++) {
+                let checkIdx = (currentIndex + i) % commandsData.length;
+                if (!progressStore[commandsData[checkIdx].id].completed) {
+                    nextIndex = checkIdx;
+                    break;
+                }
+            }
+            if (nextIndex !== currentIndex) {
+                if (studyMode === 'mcq') {
+                    setTimeout(() => buildMCQChoices(), 50);
+                } else if (studyMode === 'tf') {
+                    setTimeout(() => buildTFStatement(), 50);
+                }
+                loadCard(nextIndex);
+            } else {
+                // All cards completed!
+                appendTerminalOutput("🎉 All cards completed successfully! You have unlocked terminal master badge.", "text-blue-400 font-semibold mt-3");
+            }
+        }
+
+        // Global Reset trigger
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            if (confirm("Reset your learning progress data? This wipes all completion records, command ratings, and history flags.")) {
+                progressStore = {};
+                commandsData.forEach(cmd => {
+                    progressStore[cmd.id] = { completed: false, rating: null };
+                });
+                saveProgress();
+                loadCard(0);
+                appendTerminalOutput("System configuration reset. Progress data cleared.", "text-rose-400 font-semibold mb-2");
+            }
+        });
+
+        // --- TERMINAL SIMULATION ENGINE ---
+
+        // Click anywhere in screen to refocus terminal input
+        terminalScreen.addEventListener('click', () => {
+            if (studyMode === 'sandbox') {
+                terminalInput.focus();
+            }
+        });
+
+        // Handle enter and arrow commands
+        terminalInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const rawInput = terminalInput.value.trim();
+                
+                // Handle Enter execution
+                executeCommand(rawInput);
+                
+                // Clear inputs
+                terminalInput.value = '';
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (commandHistory.length > 0) {
+                    if (historyPointer === -1) {
+                        historyPointer = commandHistory.length - 1;
+                    } else if (historyPointer > 0) {
+                        historyPointer--;
+                    }
+                    terminalInput.value = commandHistory[historyPointer];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (commandHistory.length > 0) {
+                    if (historyPointer !== -1 && historyPointer < commandHistory.length - 1) {
+                        historyPointer++;
+                        terminalInput.value = commandHistory[historyPointer];
+                    } else {
+                        historyPointer = -1;
+                        terminalInput.value = '';
+                    }
+                }
+            }
+        });
+
+        function appendTerminalOutput(text, className = "text-slate-300") {
+            const pre = document.createElement('pre');
+            pre.className = `whitespace-pre-wrap break-all leading-relaxed ${className}`;
+            pre.innerText = text;
+            terminalHistory.appendChild(pre);
+            
+            // Scroll to bottom
+            terminalScreen.scrollTop = terminalScreen.scrollHeight;
+        }
+
+        function executeCommand(commandString) {
+            // Record history (exclude passwords)
+            if (!isSudoPasswordPrompt && commandString) {
+                commandHistory.push(commandString);
+                historyPointer = -1;
+            }
+
+            // 1. Password Prompt active state evaluation
+            if (isSudoPasswordPrompt) {
+                // Process password validation (accept any password to make it friendly!)
+                isSudoPasswordPrompt = false;
+                terminalPrompt.innerText = "admin@sysadmin-node-1:~$";
+                terminalInput.type = "text";
+                
+                appendTerminalOutput("[sudo] password for admin: ••••••••");
+                appendTerminalOutput(""); // newline
+                
+                // Re-evaluate the original pending command as root!
+                evaluateActualCommand(sudoPendingCommandString, true);
+                sudoPendingCommandString = "";
+                return;
+            }
+
+            if (!commandString) {
+                // If empty enter, just show prompt
+                appendTerminalOutput(terminalPrompt.innerText + " ");
+                return;
+            }
+
+            // Append standard typed line
+            appendTerminalOutput(terminalPrompt.innerText + " " + commandString);
+
+            // 2. Command routing
+            const normalized = commandString.toLowerCase().replace(/\s+/g, ' ');
+
+            // Core utility controls
+            if (normalized === 'clear') {
+                terminalHistory.innerHTML = '';
+                return;
+            }
+            if (normalized === 'help') {
+                appendTerminalOutput(`Sysadmin sandbox helper menu:
+  - Match your command input with the flashcard task description on the left.
+  - Prefix with 'sudo' to request elevated system access.
+  - Command utilities included: clear, help, hint, skip.`, "text-slate-400");
+                return;
+            }
+            if (normalized === 'hint') {
+                // Reveal Hint 1 automatically
+                const hint1 = document.getElementById('hint1-content');
+                hint1.classList.remove('hidden');
+                document.getElementById('hint1-icon').innerText = '−';
+                appendTerminalOutput("Hint revealed on the flashcard panel.", "text-amber-400");
+                return;
+            }
+            if (normalized === 'skip') {
+                navigateToNext();
+                return;
+            }
+
+            // 3. Evaluate "sudo" intercepts
+            if (commandString.startsWith('sudo ') && commandString.trim() !== 'sudo') {
+                // Check if they need a sudo password authentication session
+                // Trigger password prompt to recreate authentic terminal experience
+                isSudoPasswordPrompt = true;
+                sudoPendingCommandString = commandString;
+                
+                appendTerminalOutput("[sudo] password for admin: ", "text-slate-300 inline");
+                terminalPrompt.innerText = ""; // hide prompt during password typing
+                terminalInput.type = "password";
+                return;
+            }
+
+            // 4. Standard command processing
+            evaluateActualCommand(commandString, false);
+        }
+
+        function evaluateActualCommand(fullCommand, hasRootElevation) {
+            const activeCard = commandsData[currentIndex];
+            const parsedClean = fullCommand.trim();
+            const lowerClean = parsedClean.toLowerCase();
+            
+            // Learning Sciences: Check for privilege errors!
+            // If the active card's target solution requires 'sudo' (i.e. starts with sudo)
+            // but the user DID NOT use sudo (neither prefixed nor running through sudo verification)
+            const targetRequiresRoot = activeCard.solution.startsWith('sudo');
+            
+            if (targetRequiresRoot && !hasRootElevation) {
+                // Detect if they ran the base command without sudo
+                const baseNoSudo = activeCard.solution.replace('sudo ', '');
+                if (lowerClean === baseNoSudo || activeCard.accepted.map(c => c.replace('sudo ', '')).includes(parsedClean)) {
+                    appendTerminalOutput("bash: permission denied: Administrative root privilege required. Try prefixing with 'sudo'.", "text-rose-500 font-semibold");
+                    return;
+                }
+            }
+
+            // Semantic Evaluation Match
+            let isMatched = false;
+            
+            // Check exact solution match
+            if (parsedClean === activeCard.solution) {
+                isMatched = true;
+            } else {
+                // Check accepted variations array
+                for (let acceptedVar of activeCard.accepted) {
+                    // Match variations
+                    if (parsedClean === acceptedVar) {
+                        isMatched = true;
+                        break;
+                    }
+                    // Handle trailing spaces or quotes gracefully
+                    if (parsedClean.replace(/['"]/g, '') === acceptedVar.replace(/['"]/g, '')) {
+                        isMatched = true;
+                        break;
+                    }
+                }
+            }
+
+            // If matched, show success execution feedback loop
+            if (isMatched) {
+                // Flag completed in storage
+                progressStore[activeCard.id].completed = true;
+                if (!progressStore[activeCard.id].rating) {
+                    progressStore[activeCard.id].rating = 'good'; // default completed rating
+                }
+                saveProgress();
+                
+                // Show real terminal stdout
+                appendTerminalOutput(activeCard.mock_output, "text-emerald-400 font-mono mt-1 mb-2");
+                
+                // Show celebration visual alert in terminal
+                appendTerminalOutput(`✓ COMMAND CORRECT: Task accomplished successfully.`, "text-emerald-500 font-bold mb-2");
+
+                // Update panel details
+                loadCard(currentIndex); // Redraws list and triggers the explanation panel slides open
+
+            } else {
+                // Handle failure / mismatch
+                // Learning Sciences Error Feedback: Show a constructive hint instead of generic bad feedback
+                // Suggest base manual review
+                appendTerminalOutput(`bash: command execution mismatch.
+Expected outcome not achieved. Double-check command options or read the flashcard hint panels.`, "text-rose-500 text-xs");
+            }
+        }
+
+        // --- CHEATSHEET / GLOSSARY ENGINE ---
+        const cheatsheetGrid = document.getElementById('cheatsheet-grid');
+        const cheatsheetSearch = document.getElementById('cheatsheet-search');
+
+        function renderCheatsheet(filterText = '') {
+            cheatsheetGrid.innerHTML = '';
+            const lowerFilter = filterText.toLowerCase();
+
+            commandsData.forEach((cmd, idx) => {
+                const matchesSearch = cmd.title.toLowerCase().includes(lowerFilter) || 
+                                      cmd.category.toLowerCase().includes(lowerFilter) ||
+                                      cmd.scenario.toLowerCase().includes(lowerFilter) ||
+                                      cmd.explanation.toLowerCase().includes(lowerFilter);
+
+                if (filterText && !matchesSearch) return;
+
+                const prog = progressStore[cmd.id];
+                let borderCol = 'border-slate-800 hover:border-slate-700 bg-slate-950/20';
+                if (prog.completed) {
+                    borderCol = 'border-emerald-800/60 bg-emerald-950/10 text-emerald-300 hover:bg-emerald-950/20';
+                }
+
+                const block = document.createElement('div');
+                block.className = `p-2 border rounded text-center cursor-pointer transition-all ${borderCol} select-none`;
+                block.innerHTML = `
+                    <div class="text-[10px] font-bold code-font truncate">${cmd.title}</div>
+                    <div class="text-[8px] text-slate-500 truncate capitalize">${cmd.category.split(' ')[0]}</div>
+                `;
+                block.title = `${cmd.title}: ${cmd.scenario}`;
+                
+                block.addEventListener('click', () => {
+                    // Navigate to card
+                    loadCard(idx);
+                    // Open to Sandbox mode as default for jumping
+                    setStudyMode('sandbox');
+                });
+
+                cheatsheetGrid.appendChild(block);
+            });
+
+            if (cheatsheetGrid.children.length === 0) {
+                cheatsheetGrid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-4">No matching glossary terms found.</div>`;
+            }
+        }
+
+        cheatsheetSearch.addEventListener('input', (e) => {
+            renderCheatsheet(e.target.value);
+        });
+
+        // Initialize application lifecycle
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            buildFilteredIndexList();
+            renderCardList();
+            renderCheatsheet();
+            if (filteredIndices.length > 0) {
+                loadCard(filteredIndices[0]);
+            }
+        });
+    </script>
+</body>
+</html>
